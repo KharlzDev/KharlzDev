@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:172554&height=190&section=header&text=Carlos&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=Desarrollo%20de%20software%20%7C%20Aprendizaje%20continuo&descAlignY=60&descSize=16" width="100%" alt="Cabecera de Carlos" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:172554&height=190&section=header&text=KharlzDev&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=Desarrollo%20de%20software%20%7C%20Aprendizaje%20continuo&descAlignY=60&descSize=16" width="100%" alt="Cabecera de KharlzDev" />
 
 ### Me gusta aprender construyendo y disfrutar el proceso.
 
@@ -18,9 +18,9 @@
 
 ## 🧰 Tecnologías
 
-| **Backend y sistemas** | **Web** | **Datos y automatización** |
-|:---:|:---:|:---:|
-| C++ · C# · Python | TypeScript · JavaScript · HTML · CSS | SQL · Shell |
+<div align="center">
+<img src="./assets/stack.svg" width="100%" alt="Backend y sistemas: C++, C# y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL y Shell." />
+</div>
 
 ## 🚀 En qué estoy trabajando
 
