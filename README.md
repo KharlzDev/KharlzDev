@@ -19,7 +19,7 @@
 ## 🧰 Tecnologías
 
 <div align="center">
-<img src="./assets/stack.svg" width="100%" alt="Backend y sistemas: C++, C# y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL y Shell." />
+<img src="./assets/stack.svg" width="100%" alt="Backend y sistemas: C++, C#, Rust y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL y Shell." />
 </div>
 
 ## 🚀 En qué estoy trabajando
