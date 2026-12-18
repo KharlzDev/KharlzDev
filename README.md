@@ -1,40 +1,35 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f766e,100:172554&height=190&section=header&text=KharlzDev&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=Desarrollo%20de%20software%20%7C%20Aprendizaje%20continuo&descAlignY=60&descSize=16" width="100%" alt="Cabecera de KharlzDev" />
-
-### Me gusta aprender construyendo y disfrutar el proceso.
-
-[![GitHub](https://img.shields.io/badge/GitHub-KharlzDev-111827?style=for-the-badge&logo=github)](https://github.com/KharlzDev)
+<img src="./assets/header.svg" width="100%" alt="KharlzDev — Desarrollo de software · Aprendizaje continuo. «Me gusta aprender construyendo y disfrutar el proceso.»" />
 
 </div>
 
----
+## 👾 Sobre mí
 
-## 👋 Sobre mí
-
-💻 Aprendo desarrollo de software creando proyectos y probando distintas tecnologías.  
-🧩 Me interesan el backend, las aplicaciones web y las herramientas que resuelven problemas reales.  
-🌱 Disfruto mejorar paso a paso: entender el problema, construir una solución y seguir aprendiendo.
+<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Aprendo desarrollo de software creando proyectos y probando distintas tecnologías. Me interesan el backend, las aplicaciones web y las herramientas que resuelven problemas reales. Disfruto mejorar paso a paso: entender el problema, construir una solución y seguir aprendiendo. Lema: Enjoy the process." />
 
 ## 🧰 Tecnologías
 
 <div align="center">
-<img src="./assets/stack-v3.svg" width="100%" alt="Backend y sistemas: C++, C#, Rust y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL, SurrealDB y Shell." />
+<img src="./assets/tecnologias.svg" width="100%" alt="Backend y sistemas: C++, C#, Rust y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL, SurrealDB y Shell." />
 </div>
 
 ## 🚀 En qué estoy trabajando
 
-- Practicando desarrollo backend y construcción de APIs.
-- Explorando aplicaciones web de principio a fin.
-- Aprendiendo a organizar y consultar datos con SQL.
-- Construyendo proyectos pequeños para seguir ampliando mi experiencia.
+<img src="./assets/trabajando.svg" width="100%" alt="Backend y APIs: practicando desarrollo backend y construcción de APIs. Aplicaciones web: explorando aplicaciones web de principio a fin. Datos con SQL: aprendiendo a organizar y consultar datos con SQL. Proyectos propios: construyendo proyectos pequeños para seguir ampliando mi experiencia." />
+
+## 🐍 Mi actividad
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KharlzDev/KharlzDev/output/snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/KharlzDev/KharlzDev/output/snake-light.svg" />
+  <img src="https://raw.githubusercontent.com/KharlzDev/KharlzDev/output/snake-dark.svg" width="100%" alt="Serpiente morada recorriendo mi gráfico de contribuciones de GitHub" />
+</picture>
 
 ## 📬 Contacto
 
 Puedes encontrar mis repositorios y actividad en [GitHub](https://github.com/KharlzDev).
 
-<div align="center">
+<a href="https://github.com/KharlzDev?tab=repositories"><img src="https://img.shields.io/badge/Mis_repositorios-KharlzDev-7c3aed?style=for-the-badge&logo=github&logoColor=f3e8ff&labelColor=0b0714" alt="Mis repositorios en GitHub" /></a>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:172554,100:0f766e&height=100&section=footer" width="100%" alt="Pie de página" />
-
-</div>
+<img src="./assets/footer.svg" width="100%" alt="Gracias por pasar por aquí — enjoy the process" />

@@ -1,0 +1,40 @@
+name: Serpiente de contribuciones
+
+# Genera una serpiente negra y morada que recorre el gráfico de contribuciones
+# y la publica en la rama "output", desde donde la muestra el README.
+on:
+  schedule:
+    - cron: "17 */12 * * *" # dos veces al día
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/snake.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snake
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generar la serpiente
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b  # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-dark.svg?color_snake=#e879f9&color_dots=#1c1530,#3b0764,#6d28d9,#a855f7,#d8b4fe
+            dist/snake-light.svg?color_snake=#2e1065&color_dots=#f1ebfa,#ddd6fe,#a78bfa,#7c3aed,#4c1d95
+
+      - name: Publicar en la rama output
+        uses: crazy-max/ghaction-github-pages@80cf0dddcbee30a0e5f9da6af0402c3aef8d1856  # v5.1.0
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "Actualizar la serpiente de contribuciones"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
