@@ -8,15 +8,28 @@ cambia editando el SVG: se cambia en su generador y se regenera la imagen**.
 
 | Archivo | Genera | Textos que puedes cambiar |
 |---|---|---|
-| `header/generar.py` | `assets/header.svg` | `NAME`, `TAGLINE`, `MOTTO` y `TINT` (parte del lema resaltada) |
+| `header/generar.py` | `assets/header.svg` | `NAME`, `TAGLINE` (título profesional), `MOTTO` y `TINT` (parte del lema resaltada) |
+| `bandas/generar.py` | `assets/bandas.svg` | — (emblema de bandas moradas de los títulos de sección) |
 | `sobre-mi/generar.py` | `assets/sobre-mi.svg` | `SENT` (las tres frases) y `LEMA` |
 | `trabajando/generar.py` | `assets/trabajando.svg` | `TILES` (título y descripción de cada casilla) |
 | `footer/generar.py` | `assets/footer.svg` | `TITULO` y `LEMA` |
 | `generar_todo.py` | todas las anteriores | regenera todo y lo comprueba |
 | `vista_previa.html` | — | ábrelo en el navegador para ver las imágenes en tema oscuro y claro |
-| `herramientas/` | — | `text2path.py` y `textblock.py` (texto → trazos), `check_svg.py` (comprobaciones) y `comun.py` (rutas) |
+| `herramientas/` | — | `text2path.py` y `textblock.py` (texto → trazos), `bandas.py` (forma de las bandas), `check_svg.py` (comprobaciones) y `comun.py` (rutas) |
 
 `assets/tecnologias.svg` no tiene generador: usa texto normal y se edita a mano ([ver más abajo](#tecnologías)).
+
+## Títulos de sección
+
+Cada título del README lleva delante el emblema de tres bandas moradas (`///`), dentro del propio encabezado,
+así sigue siendo un título de verdad para los lectores de pantalla y para los enlaces:
+
+```markdown
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Sobre mí
+```
+
+Las mismas bandas (de `herramientas/bandas.py`) flanquean el título profesional en la cabecera, y brillan
+cuando el destello recorre el nombre.
 
 ## Requisitos (una sola vez)
 
@@ -66,7 +79,7 @@ la animación de cada casilla y están definidas en el `<style>` del principio. 
 GitHub muestra los SVG dentro de `<img>`, así que no pueden llevar JavaScript, enlaces, imágenes ni fuentes
 externas. Las animaciones son solo CSS (`@keyframes`, nunca SMIL), y cada imagen tiene un bloque
 `@media (prefers-reduced-motion: reduce)` que muestra el estado final quieto a quien tiene activado
-«reducir movimiento». Cada imagen usa un prefijo propio en sus ids (`hd-`, `ab-`, `nw-` y `ft-`) para no
+«reducir movimiento». Cada imagen usa un prefijo propio en sus ids (`hd-`, `bd-`, `ab-`, `nw-` y `ft-`) para no
 chocar con las demás. `generar_todo.py` lo comprueba todo con `herramientas/check_svg.py`.
 
 ## Paleta

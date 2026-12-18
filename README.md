@@ -1,24 +1,24 @@
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="KharlzDev — Desarrollo de software · Aprendizaje continuo. «Me gusta aprender construyendo y disfrutar el proceso.»" />
+<img src="./assets/header.svg" width="100%" alt="KharlzDev — AI &amp; Full-Stack Engineer. «Me gusta aprender construyendo y disfrutar el proceso.»" />
 
 </div>
 
-## 👾 Sobre mí
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Sobre mí
 
 <img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Aprendo desarrollo de software creando proyectos y probando distintas tecnologías. Me interesan el backend, las aplicaciones web y las herramientas que resuelven problemas reales. Disfruto mejorar paso a paso: entender el problema, construir una solución y seguir aprendiendo. Lema: Enjoy the process." />
 
-## 🧰 Tecnologías
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Tecnologías
 
 <div align="center">
 <img src="./assets/tecnologias.svg" width="100%" alt="Backend y sistemas: C++, C#, Rust y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL, SurrealDB y Shell." />
 </div>
 
-## 🚀 En qué estoy trabajando
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;En qué estoy trabajando
 
 <img src="./assets/trabajando.svg" width="100%" alt="Backend y APIs: practicando desarrollo backend y construcción de APIs. Aplicaciones web: explorando aplicaciones web de principio a fin. Datos con SQL: aprendiendo a organizar y consultar datos con SQL. Proyectos propios: construyendo proyectos pequeños para seguir ampliando mi experiencia." />
 
-## 🐍 Mi actividad
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Mi actividad
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KharlzDev/KharlzDev/output/snake-dark.svg" />
@@ -26,7 +26,7 @@
   <img src="https://raw.githubusercontent.com/KharlzDev/KharlzDev/output/snake-dark.svg" width="100%" alt="Serpiente morada recorriendo mi gráfico de contribuciones de GitHub" />
 </picture>
 
-## 📬 Contacto
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Contacto
 
 Puedes encontrar mis repositorios y actividad en [GitHub](https://github.com/KharlzDev).
 

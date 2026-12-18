@@ -15,7 +15,7 @@ from check_svg import revisar  # noqa: E402
 from comun import ASSETS  # noqa: E402
 
 # (carpeta del generador en src/, imagen que produce en assets/, prefijo de sus ids)
-GENERADORES = [('header', 'header.svg', 'hd'), ('sobre-mi', 'sobre-mi.svg', 'ab'),
+GENERADORES = [('header', 'header.svg', 'hd'), ('bandas', 'bandas.svg', 'bd'), ('sobre-mi', 'sobre-mi.svg', 'ab'),
                ('trabajando', 'trabajando.svg', 'nw'), ('footer', 'footer.svg', 'ft')]
 # imágenes que se editan a mano (sin generador)
 A_MANO = [('tecnologias.svg', None)]

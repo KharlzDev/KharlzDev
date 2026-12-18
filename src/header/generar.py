@@ -3,7 +3,8 @@
 
 Uso:  python3 src/header/generar.py        (o python3 src/generar_todo.py para regenerarlo todo)
 
-Textos: NAME (nombre), TAGLINE (subtítulo, en mayúsculas), MOTTO (lema que se escribe en la barra) y TINT
+Textos: NAME (nombre), TAGLINE (título profesional; se muestra en mayúsculas entre dos grupos de bandas
+moradas), MOTTO (lema que se escribe en la barra) y TINT
 (parte del lema resaltada en lila). La descripción accesible (aria-label) se deriva de ellos; si los cambias,
 actualiza también el texto alternativo (alt) de la imagen en el README.md.
 
@@ -12,7 +13,7 @@ Animación (solo CSS; con «reducir movimiento» se ve directamente el estado fi
   0,05 s  se enciende el horizonte desde el centro          0,15 s  sale el sol por detrás del horizonte
   0,20 s  los rayos del suelo se dibujan desde el punto de fuga; 0,5 s aparecen las líneas y empiezan a avanzar
   0,30 s  dos copias del nombre (fucsia y violeta) convergen mientras las letras suben una a una
-  0,75 s  el subtítulo entra desde el centro y sus líneas se extienden; 1,0 s se dibujan las constelaciones
+  0,75 s  el título profesional entra desde el centro y aparecen sus bandas; 1,0 s se dibujan las constelaciones
   1,25 s  sube la barra del lema;  1,85 s  se escribe el lema con ritmo humano y después parpadea el cursor
   en bucle: el suelo avanza (5,6 s), el halo del sol respira (7 s), las estrellas titilan con fases
   aleatorias, un brillo recorre el nombre cada 11 s y cada 9 s cruza una estrella fugaz.
@@ -24,13 +25,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from comun import guardar  # noqa: E402
 from text2path import outline  # noqa: E402
 from textblock import layout  # noqa: E402
+from bandas import ALTO as BANDA_ALTO, ANCHO_GRUPO, bandas  # noqa: E402
 
 W, H = 960, 370
 HY = 226                     # horizon
 CX = 480
 
 NAME = 'KharlzDev'
-TAGLINE = 'DESARROLLO DE SOFTWARE · APRENDIZAJE CONTINUO'
+TAGLINE = 'AI & Full-Stack Engineer'    # título profesional (se muestra en mayúsculas)
 MOTTO = 'Me gusta aprender construyendo y disfrutar el proceso.'
 TINT = 'disfrutar el proceso'      # parte del lema resaltada en lila ('' = ninguna)
 TINT_FROM = MOTTO.find(TINT) if TINT else -1
@@ -67,16 +69,21 @@ TX = BX + BAR_PAD            # prompt x
 TBASE = BY + BH / 2 + 7       # baseline (cap height ~14 at 20px)
 MX = TX + 2 * ADV            # motto x
 
-ES = 16                       # tagline size: 16-17 px keeps it legible on phones
-ETR = 2.8
-EY = 57
+ES = 18                       # tagline size: big enough to stay legible on phones
+ETR = 4.2                     # tagline tracking
+EY = 58
+ECAP = ES * 0.735             # cap height of Adwaita Mono
+BANDAS_H = 13                 # height of the band groups that flank the tagline
+BANDAS_GAP = 16               # space between the bands and the text
+BANDAS_ESPEJO = True          # right-hand group leans the other way (\\\), fuchsia next to the text
+REGLAS = False                # fading rules outside the bands (the previous design had them)
 spec = {
     'prefix': 'hd',
     'fonts': {'m': {'font': 'mono', 'weight': 400, 'size': MS},
               'p': {'font': 'mono', 'weight': 700, 'size': MS},
               'e': {'font': 'mono', 'weight': 400, 'size': ES}},
     'lines': [
-        {'id': 'eyebrow', 'text': TAGLINE, 'style': 'e', 'x': CX, 'y': EY, 'anchor': 'middle', 'tracking': ETR},
+        {'id': 'eyebrow', 'text': TAGLINE.upper(), 'style': 'e', 'x': CX, 'y': EY, 'anchor': 'middle', 'tracking': ETR},
         {'id': 'prompt', 'text': '❯', 'style': 'p', 'x': TX, 'y': TBASE},
         {'id': 'motto', 'text': MOTTO, 'style': 'm', 'x': MX, 'y': TBASE},
     ]}
@@ -115,7 +122,14 @@ cur_frames = ['0%{transform:translateX(0)}'] + [
 rnd = random.Random(7)
 SUN_R = 136
 stars = []
-eye_l, eye_r = eye['x'] - 18 - 64, eye['x'] + eye['width'] + 18 + 64
+BND_S = BANDAS_H / BANDA_ALTO                       # scale of the band groups
+BND_W = ANCHO_GRUPO * BND_S                         # width of one group
+BND_Y = EY - ECAP / 2 - BANDAS_H / 2                # top of the bands (centred on the caps)
+BND_XL = eye['x'] - BANDAS_GAP - BND_W              # left group
+BND_XR = eye['x'] + eye['width'] + BANDAS_GAP       # right group
+RULE_W, RULE_GAP = 56, 12
+eye_l = (BND_XL - RULE_GAP - RULE_W) if REGLAS else BND_XL
+eye_r = (BND_XR + BND_W + RULE_GAP + RULE_W) if REGLAS else BND_XR + BND_W
 
 
 def blocked(x, y):
@@ -210,7 +224,15 @@ for c in eye['chars']:
         continue
     dx = (CX - (c['x'] + c['adv'] / 2)) * 0.16
     u = c['use'].replace('<use ', f'<use class="hd-E" style="--x:{f(dx, 1)}px" ')
-    (eye_dot if c['ch'] == '·' else eye_main).append(u)
+    (eye_dot if c['ch'] in '·&' else eye_main).append(u)
+# the purple bands (///) on both sides: they slide in one by one, left to right
+band_svg, glint_svg = '', ''
+SHEEN_T0 = 2.3                # first pass of the sheen over the name (then every 11 s)
+for k, (d, col) in enumerate(bandas(BND_XL, BND_Y, BND_S) + bandas(BND_XR, BND_Y, BND_S, espejo=BANDAS_ESPEJO)):
+    dl = .78 + k * .06 + (.12 if k >= 3 else 0)
+    band_svg += f'<path class="hd-B" style="--d:{f(dl)}s" d="{d}" fill="{col}"/>'
+    glint_svg += (f'<path class="hd-Bg" style="animation-delay:{f(SHEEN_T0 + (1.15 if k >= 3 else 0) + (k % 3) * .07)}s" '
+                  f'd="{d}" fill="#fff"/>')
 
 # letters rise one by one
 L_DEL = [0.40 + i * 0.055 for i in range(len(LETTERS))]
@@ -244,10 +266,12 @@ css = f'''
 .hd-L{{transform-box:fill-box;transform-origin:50% 100%;animation:hd-rise .62s cubic-bezier(.2,.9,.25,1.12) var(--d) both}}
 .hd-gA{{animation:hd-ghostA 1.2s cubic-bezier(.25,.7,.25,1) .3s both}}.hd-gB{{animation:hd-ghostB 1.2s cubic-bezier(.25,.7,.25,1) .3s both}}
 .hd-E{{animation:hd-track .75s cubic-bezier(.2,.8,.2,1) .75s both}}
+.hd-B{{animation:hd-band .5s cubic-bezier(.2,.8,.2,1) var(--d) both}}
 .hd-rl{{transform-box:fill-box;transform-origin:100% 50%;animation:hd-grow .7s cubic-bezier(.2,.8,.2,1) .9s both}}
 .hd-rr{{transform-box:fill-box;transform-origin:0 50%;animation:hd-grow .7s cubic-bezier(.2,.8,.2,1) .9s both}}
 .hd-tile{{animation:hd-up .55s cubic-bezier(.2,.8,.2,1) 1.25s both}}
-.hd-sheen{{animation:hd-sheen 11s cubic-bezier(.45,0,.55,1) 2.3s infinite}}
+.hd-sheen{{animation:hd-sheen 11s cubic-bezier(.45,0,.55,1) {SHEEN_T0}s infinite}}
+.hd-Bg{{opacity:0;animation:hd-bglint 11s ease-in-out infinite}}
 .hd-met{{opacity:0;animation:hd-met 18s linear infinite}}.hd-m1{{animation-delay:5.2s}}.hd-m2{{animation-delay:14.2s}}
 @keyframes hd-in{{from{{opacity:0}}to{{opacity:1}}}}
 @keyframes hd-fade{{from{{opacity:0}}to{{opacity:1}}}}
@@ -264,6 +288,8 @@ css = f'''
 @keyframes hd-rise{{from{{opacity:0;transform:translateY(26px) scale(.94)}}to{{opacity:1;transform:translateY(0) scale(1)}}}}
 @keyframes hd-ghostA{{from{{opacity:0;transform:translateX(-24px)}}28%{{opacity:.7}}70%{{opacity:.4}}to{{opacity:0;transform:translateX(0)}}}}
 @keyframes hd-ghostB{{from{{opacity:0;transform:translateX(24px)}}28%{{opacity:.7}}70%{{opacity:.4}}to{{opacity:0;transform:translateX(0)}}}}
+@keyframes hd-bglint{{0%{{opacity:0}}2.5%{{opacity:.55}}7%,100%{{opacity:0}}}}
+@keyframes hd-band{{from{{opacity:0;transform:translateX(-7px)}}to{{opacity:1;transform:translateX(0)}}}}
 @keyframes hd-track{{from{{opacity:0;transform:translateX(var(--x))}}to{{opacity:1;transform:translateX(0)}}}}
 @keyframes hd-grow{{from{{opacity:0;transform:scaleX(0)}}to{{opacity:1;transform:scaleX(1)}}}}
 @keyframes hd-up{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
@@ -271,16 +297,18 @@ css = f'''
 @keyframes hd-met{{0%{{opacity:0;transform:translate(0,0)}}.6%{{opacity:1}}4.6%{{opacity:0;transform:translate(var(--mx),var(--my))}}100%{{opacity:0;transform:translate(var(--mx),var(--my))}}}}
 @media (prefers-reduced-motion:reduce){{
 .hd-ch,.hd-cur,.hd-hl,.hd-rim,.hd-glow,.hd-halo,.hd-t1,.hd-t2,.hd-t3,.hd-ray,.hd-hz,.hd-sun,.hd-fin1,.hd-fin2,.hd-fin3,.hd-fin4,
-.hd-L,.hd-gA,.hd-gB,.hd-E,.hd-rl,.hd-rr,.hd-tile,.hd-sheen,.hd-met{{animation:none}}
+.hd-L,.hd-gA,.hd-gB,.hd-E,.hd-B,.hd-Bg,.hd-rl,.hd-rr,.hd-tile,.hd-sheen,.hd-met{{animation:none}}
 .hd-ray{{stroke-dashoffset:0}}.hd-cur{{transform:translateX({f(len(MOTTO) * ADV)}px)}}.hd-st{{opacity:.6}}.hd-rim{{opacity:.45}}.hd-glow{{opacity:.75}}.hd-gA,.hd-gB,.hd-met{{opacity:0}}
 }}
 '''.strip().replace('\n', '')
 
-TAGLINE_TXT = ' · '.join(p.capitalize() for p in TAGLINE.split(' · '))   # "Desarrollo de software · …"
-aria = f'{NAME}. {TAGLINE_TXT}. «{MOTTO}»'
+aria = f'{NAME}. {TAGLINE}. «{MOTTO}»'
+rules_svg = (f'<rect class="hd-rl" x="{f(BND_XL - RULE_GAP - RULE_W)}" y="{f(EY - ECAP / 2 - .5)}" width="{RULE_W}" height="1" fill="url(#hd-rule-l)"/>'
+             f'<rect class="hd-rr" x="{f(BND_XR + BND_W + RULE_GAP)}" y="{f(EY - ECAP / 2 - .5)}" width="{RULE_W}" height="1" fill="url(#hd-rule-r)"/>'
+             if REGLAS else '')
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(aria)}">
-<title>{escape(NAME + " · " + TAGLINE_TXT)}</title>
+<title>{escape(NAME + " · " + TAGLINE)}</title>
 <defs>
 <style>{css}</style>
 <clipPath id="hd-panel"><rect width="{W}" height="{H}" rx="18"/></clipPath>
@@ -314,6 +342,8 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <linearGradient id="hd-tail" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#f5d0fe"/><stop offset=".25" stop-color="#e879f9" stop-opacity=".6"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
 <radialGradient id="hd-cglow" cx=".5" cy=".5" r=".5"><stop stop-color="#c084fc" stop-opacity=".55"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
 <filter id="hd-blur" x="{f(GX)}" y="{f(GY)}" width="{f(GW)}" height="{f(GH)}" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="7"/></filter>
+<linearGradient id="hd-eye-g" x1="{f(eye['x'])}" x2="{f(eye['x'] + eye['width'])}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#f6eeff"/><stop offset=".55" stop-color="#e2cdff"/><stop offset="1" stop-color="#cfa8fd"/></linearGradient>
 <linearGradient id="hd-rule-l" x1="0" x2="1"><stop stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
 <linearGradient id="hd-rule-r" x1="0" x2="1"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
 <linearGradient id="hd-border" x1="0" y1="0" x2="{W}" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#4a2f7a"/><stop offset=".5" stop-color="#2a1a45"/><stop offset="1" stop-color="#45277a"/></linearGradient>
@@ -341,10 +371,9 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <rect y="{H - 44}" width="{W}" height="44" fill="url(#hd-bot)"/>
 <g class="hd-hz"><rect x="60" y="{HY - 20}" width="{W - 120}" height="40" fill="url(#hd-hzglow)"/><rect y="{HY - .6}" width="{W}" height="1.2" fill="url(#hd-hzl)"/></g>
 <g>
-<rect class="hd-rl" x="{f(eye['x'] - 18 - 64)}" y="{EY - 5}" width="64" height="1" fill="url(#hd-rule-l)"/>
-<rect class="hd-rr" x="{f(eye['x'] + eye['width'] + 18)}" y="{EY - 5}" width="64" height="1" fill="url(#hd-rule-r)"/>
-<g fill="#bcaedb">{''.join(eye_main)}</g>
-<g fill="#c084fc">{''.join(eye_dot)}</g>
+{rules_svg}{band_svg}{glint_svg}
+<g fill="url(#hd-eye-g)">{''.join(eye_main)}</g>
+<g fill="#e879f9">{''.join(eye_dot)}</g>
 </g>
 <use href="#hd-name" class="hd-gB" fill="#7c3aed"/>
 <use href="#hd-name" class="hd-gA" fill="#e879f9"/>
