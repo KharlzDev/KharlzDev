@@ -1,0 +1,3 @@
+# src/ contiene las herramientas que generan las imágenes del perfil: que GitHub no las cuente como
+# lenguaje del repositorio (así su tarjeta en el perfil no aparece como «Python» ni «HTML»).
+src/** linguist-vendored

@@ -1,0 +1,3 @@
+# Se crean solos al generar: instancias de la fuente variable y caché de Python
+.fontcache/
+__pycache__/
