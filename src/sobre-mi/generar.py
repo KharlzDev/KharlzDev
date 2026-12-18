@@ -40,9 +40,9 @@ ys['o3'] = y; y += LEAD + GAP
 ys['c4'] = y
 H = ys['c4'] + 4 + 31  # cursor bottom + padding (matches the top gap)
 
-SENT = ['Aprendo desarrollo de software creando proyectos y probando distintas tecnologías.',
-        'Me interesan el backend, las aplicaciones web y las herramientas que resuelven problemas reales.',
-        'Disfruto mejorar paso a paso: entender el problema, construir una solución y seguir aprendiendo.']
+SENT = ['Construyo aplicaciones full-stack y me apasiona darles superpoderes con inteligencia artificial.',
+        'Me encanta llevar la IA al backend y a la web para resolver problemas reales.',
+        'Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo.']
 LEMA = 'Enjoy the process'
 
 # palette

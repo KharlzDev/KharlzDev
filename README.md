@@ -6,7 +6,7 @@
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Sobre mí
 
-<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Aprendo desarrollo de software creando proyectos y probando distintas tecnologías. Me interesan el backend, las aplicaciones web y las herramientas que resuelven problemas reales. Disfruto mejorar paso a paso: entender el problema, construir una solución y seguir aprendiendo. Lema: Enjoy the process." />
+<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones full-stack y me apasiona darles superpoderes con inteligencia artificial. Me encanta llevar la IA al backend y a la web para resolver problemas reales. Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo. Lema: Enjoy the process." />
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Tecnologías
 
@@ -16,7 +16,7 @@
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;En qué estoy trabajando
 
-<img src="./assets/trabajando.svg" width="100%" alt="Backend y APIs: practicando desarrollo backend y construcción de APIs. Aplicaciones web: explorando aplicaciones web de principio a fin. Datos con SQL: aprendiendo a organizar y consultar datos con SQL. Proyectos propios: construyendo proyectos pequeños para seguir ampliando mi experiencia." />
+<img src="./assets/trabajando.svg" width="100%" alt="Proyectos con IA — dando vida a ideas propias con IA: asistentes, agentes y automatizaciones. Backend y APIs — diseñando APIs sólidas que conectan datos, servicios y modelos de IA. Aplicaciones web — creando interfaces rápidas y cuidadas, desde el diseño hasta el despliegue. Datos con SQL — modelando datos y escribiendo consultas: los cimientos de todo lo que construyo." />
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Mi actividad
 
@@ -28,7 +28,7 @@
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Contacto
 
-Puedes encontrar mis repositorios y actividad en [GitHub](https://github.com/KharlzDev).
+¿Te interesa la IA, el desarrollo web o tienes una idea entre manos? Date una vuelta por mis [repositorios](https://github.com/KharlzDev?tab=repositories): siempre hay algo nuevo en marcha.
 
 <a href="https://github.com/KharlzDev?tab=repositories"><img src="https://img.shields.io/badge/Mis_repositorios-KharlzDev-7c3aed?style=for-the-badge&logo=github&logoColor=f3e8ff&labelColor=0b0714" alt="Mis repositorios en GitHub" /></a>
 

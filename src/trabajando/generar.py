@@ -4,8 +4,8 @@
 Uso:  python3 src/trabajando/generar.py    (o python3 src/generar_todo.py para regenerarlo todo)
 
 Textos: la lista TILES (título y descripción de cada una de las 4 casillas; las descripciones se reparten en
-dos líneas según WRAP). Si los cambias, actualiza también el texto alternativo (alt) de la imagen en el
-README.md. Cada casilla tiene su icono animado (k = api, web, sql, blk) y una etiqueta «EN CURSO».
+dos líneas según WRAP, en el mismo orden). Si los cambias, actualiza también el texto alternativo (alt) de la imagen en el
+README.md. Cada casilla tiene su icono animado (k = ia, api, web, sql) y una etiqueta «EN CURSO».
 """
 import os, sys
 from html import escape
@@ -33,14 +33,14 @@ DESC_GAP = 27       # title baseline -> first description baseline
 LEAD = 23           # description leading
 
 TILES = [
+    dict(k='ia', title='Proyectos con IA',
+         desc='Dando vida a ideas propias con IA: asistentes, agentes y automatizaciones.'),
     dict(k='api', title='Backend y APIs',
-         desc='Practicando desarrollo backend y construcción de APIs.'),
+         desc='Diseñando APIs sólidas que conectan datos, servicios y modelos de IA.'),
     dict(k='web', title='Aplicaciones web',
-         desc='Explorando aplicaciones web de principio a fin.'),
+         desc='Creando interfaces rápidas y cuidadas, desde el diseño hasta el despliegue.'),
     dict(k='sql', title='Datos con SQL',
-         desc='Aprendiendo a organizar y consultar datos con SQL.'),
-    dict(k='blk', title='Proyectos propios',
-         desc='Construyendo proyectos pequeños para seguir ampliando mi experiencia.'),
+         desc='Modelando datos y escribiendo consultas: los cimientos de todo lo que construyo.'),
 ]
 POS = [(PAD, PAD), (PAD + TW + GAP, PAD), (PAD, PAD + TH + GAP), (PAD + TW + GAP, PAD + TH + GAP)]
 # rim "breathing" travels clockwise: TL -> TR -> BR -> BL (period RIM_T)
@@ -49,7 +49,7 @@ RIM_T = 8.0
 RIM_DELAY = [0.0, -6.0, -2.0, -4.0]
 
 # per-tile wrap widths, chosen for balanced two-line rags (checked against the renders)
-WRAP = [300, 232, 300, 310]
+WRAP = [300, 284, 295, 319]
 
 PILL_H = 24
 PILL_FS = 12
@@ -118,16 +118,34 @@ def icon_sql():
             f'<path class="nw-ring nw-r3" d="M6 24.4{arc}"/></g>')
 
 
-def icon_blk():
-    return ('<rect x="3.5" y="17.5" width="11.5" height="11" rx="2.6" fill="#a855f7" fill-opacity=".10"/>'
-            '<rect x="17" y="17.5" width="11.5" height="11" rx="2.6" fill="#a855f7" fill-opacity=".10"/>'
-            '<g class="nw-bob"><rect x="10.25" y="3.5" width="11.5" height="11" rx="2.6" '
-            'fill="#a855f7" fill-opacity=".22" stroke="#d8b4fe"/></g>'
-            '<path class="nw-spark" d="M27 .8Q27.5 4.5 31.2 5Q27.5 5.5 27 9.2Q26.5 5.5 22.8 5Q26.5 4.5 27 .8Z" '
-            'fill="#e879f9" stroke="none"/>')
+def _n(v):
+    s = f'{v:.2f}'.rstrip('0').rstrip('.')
+    return '0' if s in ('', '-0') else s
 
 
-ICONS = {'api': icon_api, 'web': icon_web, 'sql': icon_sql, 'blk': icon_blk}
+def _spark(cx, cy, r, k=.2):
+    # 4-point sparkle (the same shape as the sparkles of the header and the footer)
+    q = r * k
+    pts = [(cx, cy - r), (cx + q, cy - q), (cx + r, cy), (cx + q, cy + q), (cx, cy + r), (cx - q, cy + q),
+           (cx - r, cy), (cx - q, cy - q)]
+    d = f'M{_n(pts[0][0])} {_n(pts[0][1])}'
+    for i in range(1, 8, 2):
+        (qx, qy), (ex, ey) = pts[i], pts[(i + 1) % 8]
+        d += f'Q{_n(qx)} {_n(qy)} {_n(ex)} {_n(ey)}'
+    return d + 'Z'
+
+
+def icon_ia():
+    # ✦ sparkles, today's usual symbol for AI: a big outlined sparkle that breathes, a bright dash that keeps
+    # circling its edge ("thinking") and two small sparkles that twinkle in turn
+    big = _spark(13.5, 17.5, 11)
+    return (f'<g class="nw-breathe"><path d="{big}" fill="#a855f7" fill-opacity=".14"/>'
+            f'<path class="nw-orbit" pathLength="1" d="{big}" stroke="#f3e8ff"/></g>'
+            f'<path class="nw-spark" d="{_spark(25.5, 6.5, 4.4, .16)}" fill="#e879f9" stroke="none"/>'
+            f'<path class="nw-spark nw-tw2" d="{_spark(27, 23.5, 2.7, .16)}" fill="#d8b4fe" stroke="none"/>')
+
+
+ICONS = {'ia': icon_ia, 'api': icon_api, 'web': icon_web, 'sql': icon_sql}
 
 CSS = f"""
 .nw-rim{{animation:nw-rim {RIM_T}s ease-in-out infinite}}
@@ -142,16 +160,19 @@ CSS = f"""
 .nw-ring{{opacity:0;animation:nw-ring 3.6s ease-in-out infinite}}
 .nw-r1{{animation-delay:.35s}}.nw-r2{{animation-delay:.7s}}.nw-r3{{animation-delay:1.05s}}
 @keyframes nw-ring{{0%,24%,100%{{opacity:0}}9%{{opacity:.9}}}}
-.nw-bob{{animation:nw-bob 4s ease-in-out infinite}}
-@keyframes nw-bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-2.6px)}}}}
+.nw-breathe{{transform-box:fill-box;transform-origin:center;animation:nw-breathe 4.2s ease-in-out infinite}}
+@keyframes nw-breathe{{0%,100%{{transform:scale(.93)}}50%{{transform:scale(1)}}}}
+.nw-orbit{{stroke-dasharray:.16 .84;animation:nw-orbit 3.4s linear infinite}}
+@keyframes nw-orbit{{to{{stroke-dashoffset:-1}}}}
 .nw-spark{{transform-box:fill-box;transform-origin:center;animation:nw-spark 4s ease-in-out infinite}}
+.nw-tw2{{animation-delay:-2s}}
 @keyframes nw-spark{{0%,100%{{opacity:.25;transform:scale(.55)}}50%{{opacity:1;transform:scale(1)}}}}
 .nw-ping{{transform-box:fill-box;transform-origin:center;opacity:0;animation:nw-ping 3.2s ease-out infinite}}
 @keyframes nw-ping{{0%{{opacity:.6;transform:scale(1)}}70%,100%{{opacity:0;transform:scale(2.7)}}}}
 @media (prefers-reduced-motion:reduce){{
-.nw-rim,.nw-halo,.nw-pulse,.nw-load,.nw-ring,.nw-bob,.nw-spark,.nw-ping{{animation:none}}
+.nw-rim,.nw-halo,.nw-pulse,.nw-load,.nw-ring,.nw-breathe,.nw-orbit,.nw-spark,.nw-ping{{animation:none}}
 .nw-rim{{opacity:.5}}.nw-halo{{opacity:.7}}.nw-pulse{{stroke-dasharray:none}}.nw-ring{{opacity:0}}
-.nw-spark{{opacity:.9;transform:none}}.nw-ping{{opacity:0}}
+.nw-spark{{opacity:.9;transform:none}}.nw-orbit{{opacity:0}}.nw-ping{{opacity:0}}
 }}
 """
 
