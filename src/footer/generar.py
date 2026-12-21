@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Genera assets/footer.svg: el pie del perfil (prefijo de ids: ft-).
+"""Genera assets/footer.svg: el cierre del perfil, una invitación a contactar (prefijo de ids: ft-).
 
 Uso:  python3 src/footer/generar.py        (o python3 src/generar_todo.py para regenerarlo todo)
 
-Textos: TITULO (frase grande) y LEMA (línea en mayúsculas). Si los cambias, actualiza también el texto
+Textos: ETIQUETA (línea pequeña con las bandas moradas), LINEA1 y LINEA2 (la frase grande, la segunda con
+degradado) y ENLACE (lo que se escribe en la barra de terminal). Si los cambias, actualiza también el texto
 alternativo (alt) de la imagen en el README.md.
 
-Escena: noche sobre el mar; un sol pequeño con rendijas se pone en el horizonte (cierra el amanecer de la
-cabecera), su luz se refleja en el agua y las olas se mecen. Todo en bucle y solo con CSS; con «reducir
-movimiento» queda quieto.
+Escena (a la derecha): una ventana de noche con la ciudad synthwave y un sol con rendijas que se pone sobre el
+agua (cierra el amanecer de la cabecera); delante, un escritorio con un monitor retro que muestra código
+desplazándose, un teclado y una taza con vapor. Animación solo con CSS: el enlace se escribe letra a letra
+y después parpadea el cursor; en bucle titilan las estrellas y las ventanas de los edificios, brillan los
+reflejos del agua, sube el vapor y el código avanza. Con «reducir movimiento» queda quieto.
 """
 import math, os, random, sys
 from html import escape
@@ -17,282 +20,316 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from comun import guardar  # noqa: E402
 from text2path import outline  # noqa: E402
 from textblock import layout  # noqa: E402
+from bandas import ALTO as BANDA_ALTO, ANCHO_GRUPO, bandas  # noqa: E402
 
-TITULO = 'Gracias por pasar por aquí'
-LEMA = 'ENJOY THE PROCESS'
+ETIQUETA = 'HABLEMOS'
+LINEA1 = 'Construyamos'
+LINEA2 = 'algo juntos.'
+ENLACE = 'github.com/KharlzDev'
 
-W, H = 960, 200
-HZ = 140          # horizon line y
-HL_Y, HL_SIZE = 79, 38
-ML_Y, ML_SIZE, ML_TRACK = 111, 15, 5
+W, H = 960, 300
 
 
-def f1(v):
-    s = f'{v:.1f}'.rstrip('0').rstrip('.')
+def f(v, d=1):
+    s = f'{v:.{d}f}'.rstrip('0').rstrip('.')
     return '0' if s in ('', '-0') else s
 
 
-# ---------------------------------------------------------------- text
-spec = {
-    'prefix': 'ft',
-    'fonts': {'h': {'font': 'sans', 'weight': 600, 'opsz': 32, 'size': HL_SIZE},
-              'm': {'font': 'mono', 'weight': 400, 'size': ML_SIZE}},
+# ================================================================ left: text
+LX = 46
+EY = 78                       # eyebrow baseline
+L1Y, L2Y, LS = 136, 188, 48   # headline baselines and size
+BY, BH = 214, 46              # terminal bar
+MS = 17
+ADV = MS * 0.6
+BPAD = 20
+CUR_W = 9
+
+spec = {'prefix': 'ft', 'fonts': {
+    'e': {'font': 'mono', 'weight': 700, 'size': 13},
+    'p': {'font': 'mono', 'weight': 700, 'size': MS},
+    'm': {'font': 'mono', 'weight': 400, 'size': MS}},
     'lines': [
-        {'id': 'ml', 'text': LEMA, 'style': 'm', 'x': 480, 'y': ML_Y, 'anchor': 'middle',
-         'tracking': ML_TRACK},
+        {'id': 'eye', 'text': ETIQUETA, 'style': 'e', 'x': 0, 'y': 0, 'tracking': 4},
+        {'id': 'pr', 'text': '❯', 'style': 'p', 'x': 0, 'y': 0},
+        {'id': 'ln', 'text': ENLACE, 'style': 'm', 'x': 0, 'y': 0},
     ]}
 tb = layout(spec)
 if tb['missing']:
     sys.exit(f'La fuente no tiene estos caracteres: {" ".join(tb["missing"])}. Cámbialos en el texto.')
-# headline: one absolute-coordinate path, so a userSpaceOnUse gradient spans the whole line
-hl = outline(TITULO, weight=600, opsz=32, size=HL_SIZE, x=480, y=HL_Y, anchor='middle', decimals=1)
-ml = tb['lines']['ml'][0]
-hx0, hx1 = hl['x_start'], hl['x_start'] + hl['width']
-if hl['width'] > W - 120:
-    sys.exit(f'TITULO es demasiado largo para el pie ({hl["width"]:.0f} px): acórtalo.')
-mx0, mx1 = ml['x'], ml['x'] + ml['width']
+eye, pr, ln = (tb['lines'][k][0] for k in ('eye', 'pr', 'ln'))
+h1 = outline(LINEA1, weight=700, opsz=32, size=LS, x=LX, y=L1Y, tracking=-1, decimals=1)
+h2 = outline(LINEA2, weight=700, opsz=32, size=LS, x=LX, y=L2Y, tracking=-1, decimals=1)
+TEXT_R = max(h1['x_start'] + h1['width'], h2['x_start'] + h2['width'])
+if TEXT_R > 480:
+    sys.exit(f'La frase es demasiado larga (llega a x={TEXT_R:.0f}; máximo 480): acórtala.')
 
+BW = round(BPAD + 2 * ADV + len(ENLACE) * ADV + 4 + CUR_W + BPAD)
+TBASE = BY + BH / 2 + 6
+MX = LX + BPAD + 2 * ADV
 
-# ---------------------------------------------------------------- waves
-def crest_pts(y0, comps, x0=-90, x1=1050, step=30):
-    pts, x = [], x0
-    while x <= x1 + 1e-6:
-        y = y0 + sum(a * math.sin(2 * math.pi * x / l + p) for a, l, p in comps)
-        pts.append((x, y)); x += step
-    return pts
+# typing: human rhythm, starts once the panel is in view
+T0 = 0.9
+rt = random.Random(5)
+key_t, t = [], T0
+for i, ch in enumerate(ENLACE):
+    if i:
+        t += 0.055 * rt.uniform(0.7, 1.35) + (0.12 if ENLACE[i - 1] in './' else 0)
+    key_t.append(t)
+T_END = key_t[-1]
+D_MOVE = T_END + 0.01
+typed = ''.join(c['use'].replace('<use ', f'<use class="ft-ch" style="animation-delay:{f(key_t[i] - .02, 2)}s" ')
+                for i, c in enumerate(ln['chars']) if c['use'])
+cur_frames = ['0%{transform:translateX(0)}'] + [
+    f'{f(tk / D_MOVE * 100, 3)}%{{transform:translateX({f((i + 1) * ADV, 2)}px)}}' for i, tk in enumerate(key_t)] + [
+    f'100%{{transform:translateX({f(len(ENLACE) * ADV, 2)}px)}}']
 
+BND_S = 12 / BANDA_ALTO
+band_svg = ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in bandas(LX, EY - 10.5, BND_S))
+EYE_X = LX + ANCHO_GRUPO * BND_S + 12
 
-def catmull(pts):
-    d = f'M{f1(pts[0][0])} {f1(pts[0][1])}'
-    for i in range(len(pts) - 1):
-        p0 = pts[i - 1] if i > 0 else pts[i]
-        p1, p2 = pts[i], pts[i + 1]
-        p3 = pts[i + 2] if i + 2 < len(pts) else p2
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-        d += f'C{f1(c1[0])} {f1(c1[1])} {f1(c2[0])} {f1(c2[1])} {f1(p2[0])} {f1(p2[1])}'
-    return d
+# ================================================================ right: the scene
+WX0, WX1, WY0, WY1 = 520, 930, 24, 238      # window opening
+HZ = 186                                     # horizon inside the window
+DESK = 262                                   # desk top
+SUN_CX, SUN_R = 628, 50
+rnd = random.Random(21)
 
-
-WAVES = [  # id, mean y, components (amp, wavelength, phase), lit-top colour, crest peak opacity, width, anim
-    ('w1', HZ + 8, [(1.8, 150, 0.3), (0.8, 67, 1.1)], '#25134a', .55, 1, 'ft-wa'),
-    ('w2', HZ + 22, [(3.4, 230, 2.0), (1.2, 97, 0.4)], '#21113f', .75, 1.2, 'ft-wb'),
-    ('w3', HZ + 38, [(5.0, 330, 4.1), (1.6, 140, 2.6)], '#1c0e36', 1, 1.6, 'ft-wc'),
-]
-
-# ---------------------------------------------------------------- stars
-rnd = random.Random(7)
-SPARKLES = [  # x, y, R, colour, anim class
-    (118, 44, 9, '#d8b4fe', 'ft-sa'),
-    (846, 60, 11, '#e879f9', 'ft-sb'),
-    (184, 122, 6, '#c084fc', 'ft-sc'),
-    (752, 26, 6, '#d8b4fe', 'ft-sc ft-dl3'),
-    (904, 116, 5, '#c084fc', 'ft-sa ft-dl2'),
-]
-text_box = (hx0 - 26, 38, hx1 + 26, ML_Y + 10)
-
-
-def ok(x, y, pts, mind):
-    if text_box[0] < x < text_box[2] and text_box[1] < y < text_box[3]:
-        return False
-    if abs(x - 480) < 330 and y > HZ - 22:   # keep the glow above the horizon clean
-        return False
-    for (sx, sy, *_r) in SPARKLES:
-        if math.hypot(x - sx, y - sy) < 26:
-            return False
-    return all(math.hypot(x - p[0], y - p[1]) >= mind for p in pts)
-
-
-stars, tries = [], 0
-while len(stars) < 34 and tries < 20000:
+# stars (inside the window, above the skyline, away from the sun)
+stars = []
+tries = 0
+while len(stars) < 26 and tries < 5000:
     tries += 1
-    x, y = rnd.uniform(22, 938), rnd.uniform(14, HZ - 8)
-    if ok(x, y, stars, 46):
-        stars.append((x, y))
-dust, tries = [], 0
-while len(dust) < 16 and tries < 20000:
-    tries += 1
-    x, y = rnd.uniform(16, 944), rnd.uniform(10, HZ - 6)
-    if ok(x, y, stars + dust, 22):
-        dust.append((x, y))
+    x, y = rnd.uniform(WX0 + 10, WX1 - 10), rnd.uniform(WY0 + 8, HZ - 62)
+    if math.hypot(x - SUN_CX, y - HZ) < SUN_R + 22:
+        continue
+    if any(math.hypot(x - a, y - b) < 30 for a, b, *_ in stars):
+        continue
+    stars.append((x, y, rnd.choice([.6, .7, .8, 1, 1.2]), rnd.choice(['#f3e8ff', '#f3e8ff', '#d8b4fe', '#e879f9']),
+                  rnd.choice((1, 2, 3)), -rnd.uniform(0, 6)))
+star_svg = ''.join(f'<circle class="ft-t{k}" style="animation-delay:{f(dl, 2)}s" cx="{f(x)}" cy="{f(y)}" r="{r}" fill="{c}"/>'
+                   for x, y, r, c, k, dl in stars)
 
-# ---------------------------------------------------------------- svg
-o = []
-A = o.append
-A(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-  f'aria-label="{escape(TITULO)}. {escape(LEMA.capitalize())}.">')
-A(f'<title>KharlzDev · {escape(TITULO)}</title>')
-A('<defs>')
-A(tb['defs'])
-A(f'<clipPath id="ft-clip"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17"/></clipPath>')
-A('<linearGradient id="ft-bg" x1="0" y1="0" x2="0" y2="1">'
-  '<stop offset="0" stop-color="#0b0714"/><stop offset=".7" stop-color="#0e081b"/>'
-  '<stop offset="1" stop-color="#05030a"/></linearGradient>')
-A('<radialGradient id="ft-sky">'
-  '<stop offset="0" stop-color="#a855f7" stop-opacity=".36"/>'
-  '<stop offset=".4" stop-color="#7c3aed" stop-opacity=".14"/>'
-  '<stop offset="1" stop-color="#6d28d9" stop-opacity="0"/></radialGradient>')
-A('<linearGradient id="ft-haze" x1="0" y1="0" x2="0" y2="1">'
-  '<stop offset="0" stop-color="#1a0d33" stop-opacity="0"/><stop offset="1" stop-color="#1f1040" stop-opacity=".75"/>'
-  '</linearGradient>')
-A('<radialGradient id="ft-bloom">'
-  '<stop offset="0" stop-color="#f5d0fe"/>'
-  '<stop offset=".35" stop-color="#e879f9" stop-opacity=".45"/>'
-  '<stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>')
-A(f'<radialGradient id="ft-refl" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" '
-  f'gradientTransform="matrix(290 0 0 54 480 {HZ})">'
-  '<stop offset="0" stop-color="#c084fc" stop-opacity=".42"/>'
-  '<stop offset=".45" stop-color="#7c3aed" stop-opacity=".16"/>'
-  '<stop offset="1" stop-color="#6d28d9" stop-opacity="0"/></radialGradient>')
-A('<linearGradient id="ft-hz" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="930" y2="0">'
-  '<stop offset="0" stop-color="#a855f7" stop-opacity="0"/>'
-  '<stop offset=".26" stop-color="#a855f7" stop-opacity=".5"/>'
-  '<stop offset=".5" stop-color="#f3e8ff"/>'
-  '<stop offset=".74" stop-color="#a855f7" stop-opacity=".5"/>'
-  '<stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>')
-A(f'<linearGradient id="ft-tx" gradientUnits="userSpaceOnUse" x1="{f1(hx0)}" y1="{HL_Y - 34}" '
-  f'x2="{f1(hx1)}" y2="{HL_Y + 8}">'
-  '<stop offset="0" stop-color="#f3e8ff"/><stop offset=".38" stop-color="#e2c8fd"/>'
-  '<stop offset=".72" stop-color="#c084fc"/><stop offset="1" stop-color="#a855f7"/></linearGradient>')
-for (wid, y0, comps, lit, peak, sw, cls) in WAVES:
-    top = y0 - sum(a for a, _l, _p in comps)
-    A(f'<linearGradient id="ft-f{wid[1]}" gradientUnits="userSpaceOnUse" x1="0" y1="{f1(top)}" x2="0" y2="{f1(top + 20)}">'
-      f'<stop offset="0" stop-color="{lit}"/><stop offset=".55" stop-color="#0e0820"/>'
-      f'<stop offset="1" stop-color="#07040e"/></linearGradient>')
-    A(f'<linearGradient id="ft-c{wid[1]}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0">'
-      f'<stop offset="0" stop-color="#7c3aed" stop-opacity="0"/>'
-      f'<stop offset=".22" stop-color="#a855f7" stop-opacity="{peak * .45:.2f}"/>'
-      f'<stop offset=".5" stop-color="#e9d5ff" stop-opacity="{peak}"/>'
-      f'<stop offset=".78" stop-color="#a855f7" stop-opacity="{peak * .45:.2f}"/>'
-      f'<stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient>')
-A('<radialGradient id="ft-glint"><stop offset="0" stop-color="#fbf7ff"/>'
-  '<stop offset=".4" stop-color="#e9d5ff" stop-opacity=".75"/>'
-  '<stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>')
-A('<linearGradient id="ft-div" x1="0" y1="0" x2="1" y2="0">'
-  '<stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#c084fc" stop-opacity=".8"/></linearGradient>')
-A('<linearGradient id="ft-div2" x1="1" y1="0" x2="0" y2="0">'
-  '<stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset="1" stop-color="#c084fc" stop-opacity=".8"/></linearGradient>')
-A('<linearGradient id="ft-rimg" x1="0" y1="0" x2="1" y2="0">'
-  '<stop offset="0" stop-color="#7c3aed" stop-opacity=".1"/><stop offset=".5" stop-color="#c084fc"/>'
-  '<stop offset="1" stop-color="#7c3aed" stop-opacity=".1"/></linearGradient>')
-A('<radialGradient id="ft-halo"><stop offset="0" stop-color="#e879f9" stop-opacity=".55"/>'
-  '<stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>')
-SUN_R, SUN_CY = 25, HZ + 3
-SUN_TOP = SUN_CY - SUN_R
-cuts = [(HZ - 4.6, HZ - 2.7), (HZ - 10.2, HZ - 8.8), (HZ - 15.2, HZ - 14.3)]   # slits, thinner upwards
-bands, y = [], HZ + .5
-for a, b in cuts:
-    bands.append((b, y)); y = a
-bands.append((SUN_TOP - 1, y))
-A('<clipPath id="ft-slits">' + ''.join(f'<rect x="{480 - SUN_R - 1}" y="{f1(a)}" width="{2 * SUN_R + 2}" height="{f1(b - a)}"/>'
-                                      for a, b in bands) + '</clipPath>')
-A(f'<linearGradient id="ft-sun" gradientUnits="userSpaceOnUse" x1="0" y1="{SUN_TOP}" x2="0" y2="{HZ}">'
-  '<stop stop-color="#5b21b6"/><stop offset=".45" stop-color="#8b3cf0"/><stop offset=".8" stop-color="#c06cf6"/>'
-  '<stop offset="1" stop-color="#f0abfc"/></linearGradient>')
-A(f'<radialGradient id="ft-sunhalo" gradientUnits="userSpaceOnUse" cx="480" cy="{HZ}" r="{SUN_R + 26}">'
-  f'<stop offset="{SUN_R / (SUN_R + 26):.3f}" stop-color="#a855f7" stop-opacity=".3"/>'
-  '<stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>')
-A(f'<linearGradient id="ft-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="{H}">'
-  '<stop stop-color="#4a2f7a"/><stop offset=".5" stop-color="#2a1a45"/><stop offset="1" stop-color="#45277a"/></linearGradient>')
-A('<linearGradient id="ft-top" gradientUnits="userSpaceOnUse" x1="40" x2="920" y1="0" y2="0">'
-  '<stop stop-color="#c084fc" stop-opacity="0"/><stop offset=".5" stop-color="#d8b4fe" stop-opacity=".45"/>'
-  '<stop offset="1" stop-color="#c084fc" stop-opacity="0"/></linearGradient>')
-A('<path id="ft-spk" d="M0-10Q1.3-1.3 10 0Q1.3 1.3 0 10Q-1.3 1.3-10 0Q-1.3-1.3 0-10Z"/>')
-A('<style>'
-  '.ft-tw{animation:ft-tw 4.6s ease-in-out infinite}'
-  '.ft-tw2{animation:ft-tw 6.2s ease-in-out infinite}'
-  '@keyframes ft-tw{0%,100%{opacity:.2}50%{opacity:1}}'
-  '.ft-sa,.ft-sb,.ft-sc,.ft-bl,.ft-gl{transform-box:fill-box;transform-origin:center}'
-  '.ft-sa{animation:ft-sp 5.4s ease-in-out infinite}'
-  '.ft-sb{animation:ft-sp 7s ease-in-out infinite;animation-delay:-2.1s}'
-  '.ft-sc{animation:ft-sp 4.4s ease-in-out infinite;animation-delay:-1.3s}'
-  '@keyframes ft-sp{0%,100%{transform:scale(.62);opacity:.5}50%{transform:scale(1);opacity:1}}'
-  '.ft-hz{animation:ft-br 6s ease-in-out infinite}'
-  '@keyframes ft-br{0%,100%{opacity:.72}50%{opacity:1}}'
-  '.ft-bl{animation:ft-bl 8s ease-in-out infinite}'
-  '@keyframes ft-bl{0%,100%{opacity:.6;transform:scaleX(.9)}50%{opacity:1;transform:scaleX(1.05)}}'
-  '.ft-wa{animation:ft-wa 11s ease-in-out infinite}'
-  '.ft-wb{animation:ft-wb 9s ease-in-out infinite}'
-  '.ft-wc{animation:ft-wc 12s ease-in-out infinite}'
-  '@keyframes ft-wa{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,.6px)}}'
-  '@keyframes ft-wb{0%,100%{transform:translate(0,0)}50%{transform:translate(16px,-.8px)}}'
-  '@keyframes ft-wc{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,1.2px)}}'
-  '.ft-gl{animation:ft-gl 4.8s ease-in-out infinite}'
-  '@keyframes ft-gl{0%,100%{opacity:.35;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.08)}}'
-  '.ft-rim{animation:ft-rim 8s ease-in-out infinite}'
-  '@keyframes ft-rim{0%,100%{opacity:.18}50%{opacity:.6}}'
-  # stagger classes last, so no later `animation` shorthand resets their delay
-  '.ft-dl1{animation-delay:-.8s}.ft-dl2{animation-delay:-1.9s}.ft-dl3{animation-delay:-3.1s}'
-  '.ft-dl4{animation-delay:-4.2s}.ft-dl5{animation-delay:-5.3s}'
-  '@media (prefers-reduced-motion:reduce){'
-  '.ft-tw,.ft-tw2,.ft-sa,.ft-sb,.ft-sc,.ft-hz,.ft-bl,.ft-wa,.ft-wb,.ft-wc,.ft-gl,.ft-rim{animation:none}'
-  '.ft-tw,.ft-tw2{opacity:.75}.ft-gl{opacity:.7}.ft-rim{opacity:.35}}'
-  '</style>')
-A('</defs>')
+# sun with slits (thinner towards the top), sinking behind the city
+SUN_TOP = HZ - SUN_R
+cuts, bands_, y = [], [], HZ + .5
+for i in range(4):
+    b = 2.2 + 1.2 * i
+    g = 4.6 - 0.9 * i
+    cuts.append((y - b, y)); y = y - b - g
+cuts.append((SUN_TOP - 1, y))
+sun_clip = ''.join(f'<rect x="{SUN_CX - SUN_R - 1}" y="{f(a)}" width="{2 * SUN_R + 2}" height="{f(b - a)}"/>' for a, b in cuts)
 
-# panel
-A(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="url(#ft-bg)"/>')
-A('<g clip-path="url(#ft-clip)">')
-A(f'<rect x="0" y="{HZ - 36}" width="{W}" height="36" fill="url(#ft-haze)"/>')
-A(f'<ellipse cx="480" cy="{HZ}" rx="470" ry="118" fill="url(#ft-sky)"/>')
-# stars
-for (x, y) in dust:
-    A(f'<circle cx="{f1(x)}" cy="{f1(y)}" r=".6" fill="#d8b4fe" opacity="{rnd.choice([.3, .4, .5])}"/>')
-for i, (x, y) in enumerate(stars):
-    r = rnd.choice([.7, .8, .9, 1, 1.1, 1.3, 1.5])
-    col = rnd.choice(['#f3e8ff', '#f3e8ff', '#d8b4fe', '#e9d5ff', '#e879f9'])
-    base = rnd.choice([.45, .6, .75, .9])
-    if i % 3 == 0:
-        cls = f' class="ft-tw ft-dl{i % 5 + 1}"'
-    elif i % 3 == 1:
-        cls = f' class="ft-tw2 ft-dl{(i * 2) % 5 + 1}"'
-    else:
-        cls = ''
-    A(f'<circle cx="{f1(x)}" cy="{f1(y)}" r="{r}" fill="{col}" opacity="{base}"{cls}/>')
-for (x, y, R, col, cls) in SPARKLES:
-    A(f'<g transform="translate({x} {y})"><g class="{cls}">'
-      f'<circle r="{f1(R * 1.6)}" fill="url(#ft-halo)" opacity=".7"/>'
-      f'<use href="#ft-spk" fill="{col}" transform="scale({R / 10:g})"/></g></g>')
-A(f'<g class="ft-bl"><circle cx="480" cy="{HZ}" r="{SUN_R + 26}" fill="url(#ft-sunhalo)"/></g>')
-A(f'<circle cx="480" cy="{SUN_CY}" r="{SUN_R}" fill="url(#ft-sun)" clip-path="url(#ft-slits)"/>')
-# sea: dark layered waves, each with a lit top and a crest line that is brightest under the glow
-for (wid, y0, comps, lit, peak, sw, cls) in WAVES:
-    d = catmull(crest_pts(y0, comps)) + f'V{H + 6}H-90Z'
-    glow = '' if wid == 'w1' else (f'<path d="{catmull(crest_pts(y0, comps))}" fill="none" stroke="url(#ft-c{wid[1]})" '
-                                  f'stroke-width="{sw * 4:g}" opacity=".16"/>')
-    A(f'<g class="{cls}"><path d="{d}" fill="url(#ft-f{wid[1]})" stroke="url(#ft-c{wid[1]})" stroke-width="{sw}"/>{glow}</g>')
-# light of the horizon reflected on the water
-A(f'<rect x="0" y="{HZ}" width="{W}" height="{H - HZ}" fill="url(#ft-refl)"/>')
-glints = [(4, 52, -3), (8, 22, 12), (12, 30, -14), (16, 70, -5), (21, 34, 12), (28, 96, -2), (35, 46, -16),
-          (43, 128, 4), (52, 68, 14)]
-for i, (dy, w, dx) in enumerate(glints):
-    A(f'<ellipse class="ft-gl ft-dl{i % 5 + 1}" cx="{480 + dx}" cy="{HZ + dy}" rx="{w / 2:g}" ry="1.4" '
-      f'fill="url(#ft-glint)" opacity=".9"/>')
-# horizon glow + line
-A(f'<ellipse class="ft-bl" cx="480" cy="{HZ}" rx="240" ry="7" fill="url(#ft-bloom)"/>')
-A(f'<path class="ft-hz" d="M30 {HZ}H930" stroke="url(#ft-hz)" stroke-width="1.2"/>')
-A(f'<ellipse class="ft-hz" cx="480" cy="{HZ}" rx="70" ry="1.8" fill="url(#ft-glint)"/>')
-A('</g>')
+# skyline: two layers of buildings; the near one has windows that twinkle
+def skyline(seed, x0, x1, hmin, hmax, wmin, wmax):
+    r = random.Random(seed)
+    out, x = [], x0
+    while x < x1:
+        w = r.uniform(wmin, wmax)
+        h = r.uniform(hmin, hmax)
+        d = abs(x + w / 2 - SUN_CX)
+        if d < SUN_R + 6:                        # keep the sun visible: low buildings in front of it
+            h = min(h, 6 + 20 * d / (SUN_R + 6))
+        out.append((x, w, h))
+        x += w + r.choice([0, 0, 2, 4])
+    return out
 
-# headline
-A(f'<path d="{hl["d"]}" fill="url(#ft-tx)"/>')
-# mono line + flanking sparkles and hairlines
-gap = 20
-A(f'<g fill="#cbb8ec">{ml["svg"]}</g>')
-cy = ML_Y - 5.5
-for sx, sgn in ((mx0 - gap, -1), (mx1 + gap, 1)):
-    A(f'<g transform="translate({f1(sx)} {f1(cy)})"><g class="ft-sc"><use href="#ft-spk" fill="#e879f9" transform="scale(.55)"/></g></g>')
-    x_a = sx + sgn * 14
-    x_b = x_a + sgn * 70
-    grad = 'url(#ft-div)' if sgn < 0 else 'url(#ft-div2)'
-    A(f'<rect x="{f1(min(x_a, x_b))}" y="{f1(cy - .5)}" width="70" height="1" fill="{grad}"/>')
 
-# border
-A(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="url(#ft-border)"/>')
-A('<rect x="40" y="1" width="880" height="1" fill="url(#ft-top)"/>')
-A(f'<rect class="ft-rim" x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="17" fill="none" stroke="url(#ft-rimg)"/>')
-A('</svg>')
+far = skyline(3, WX0 - 4, WX1, 14, 44, 16, 30)
+near = skyline(8, WX0 - 6, WX1, 18, 66, 18, 34)
+far_svg = ''.join(f'<rect x="{f(x)}" y="{f(HZ - h)}" width="{f(w)}" height="{f(h)}"/>' for x, w, h in far)
+near_svg, win_svg = '', ''
+for bi, (x, w, h) in enumerate(near):
+    top = HZ - h
+    near_svg += f'<rect x="{f(x)}" y="{f(top)}" width="{f(w)}" height="{f(h + .5)}"/>'
+    if bi % 4 == 1 and h > 44:                     # an antenna with a blinking light now and then
+        near_svg += f'<rect x="{f(x + w / 2 - .6)}" y="{f(top - 10)}" width="1.2" height="10"/>'
+        win_svg += f'<circle class="ft-beacon" style="animation-delay:{f(-bi * .7, 2)}s" cx="{f(x + w / 2)}" cy="{f(top - 10)}" r="1.4" fill="#e879f9"/>'
+    cols = max(1, int((w - 6) // 6))
+    for row in range(int((h - 8) // 8)):
+        for c in range(cols):
+            if rnd.random() < 0.3:
+                wx = x + 4 + c * 6
+                wy = top + 6 + row * 8
+                col = rnd.choice(['#e9d5ff', '#d8b4fe', '#c084fc', '#f0abfc'])
+                k = rnd.choice(('', '', ' class="ft-t2"', ' class="ft-t3"'))
+                dl = f' style="animation-delay:{f(-rnd.uniform(0, 7), 2)}s"' if k else ''
+                win_svg += f'<rect{k}{dl} x="{f(wx)}" y="{f(wy)}" width="2.4" height="3" fill="{col}" opacity=".8"/>'
 
-svg = ''.join(o)
+# water glints under the sun
+glints = [(5, 40, -4), (10, 24, 10), (16, 56, -8), (23, 30, 14), (31, 74, -2), (40, 44, 8)]
+glint_svg = ''.join(f'<ellipse class="ft-gl ft-dl{i % 5 + 1}" cx="{SUN_CX + dx}" cy="{HZ + dy}" rx="{w / 2:g}" ry="1.2" fill="url(#ft-glint)"/>'
+                    for i, (dy, w, dx) in enumerate(glints) if HZ + dy < WY1 - 2)
+
+# monitor (retro CRT) on the desk
+MX0, MX1, MY0, MY1 = 706, 872, 132, 238
+SX0, SX1, SY0, SY1 = MX0 + 14, MX1 - 34, MY0 + 14, MY1 - 16
+ROWS, PITCH = 9, 8.5
+CODE_H = ROWS * PITCH
+# code lines on the screen: one set of rows, drawn twice (stacked) so the scroll loops seamlessly
+code_r = random.Random(4)
+code = ''
+rows_def = []
+for i in range(ROWS):
+    indent = code_r.choice([0, 0, 8, 8, 16])
+    segs, x = [], SX0 + 9 + indent
+    for s in range(code_r.choice([1, 2, 2, 3])):
+        w = code_r.uniform(8, 30)
+        if x + w > SX1 - 8:
+            break
+        segs.append((x, w, code_r.choice(['#c084fc', '#e879f9', '#a78bfa', '#d8b4fe', '#7c3aed'])))
+        x += w + 4
+    rows_def.append(segs)
+for k in range(2):
+    for i, segs in enumerate(rows_def):
+        y = SY0 + 9 + i * PITCH + k * CODE_H
+        code += ''.join(f'<rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="3" rx="1.5" fill="{c}"/>' for x, w, c in segs)
+
+steam = ''.join(f'<path class="ft-steam" style="animation-delay:{dl}s" d="M{x} 236c-4-5 4-8 0-13s4-8 0-13" '
+                f'fill="none" stroke="#d8b4fe" stroke-width="1.6" stroke-linecap="round"/>'
+                for x, dl in ((905, 0), (913, -1.4)))
+
+# keyboard (seen slightly from above)
+KX0, KX1, KY0, KY1 = 590, 690, 250, 262
+keys = ''
+for row in range(2):
+    for c in range(11):
+        kx = KX0 + 6 + row * 2 + c * 8.2
+        keys += f'<rect x="{f(kx)}" y="{f(KY0 + 2.6 + row * 4.4)}" width="6.4" height="3" rx=".8"/>'
+
+# ================================================================ css
+css = (
+    '.ft-ch{animation:ft-in 1s step-start both}'
+    '@keyframes ft-in{from{opacity:0}to{opacity:1}}'
+    f'.ft-cur{{animation:ft-move {f(D_MOVE, 2)}s steps(1,end) both,ft-blink 1.05s ease-in-out {f(T_END + .3, 2)}s infinite}}'
+    f'@keyframes ft-move{{{"".join(cur_frames)}}}'
+    '@keyframes ft-blink{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}'
+    '.ft-t1{animation:ft-tw 3.6s ease-in-out infinite}.ft-t2{animation:ft-tw 5.4s ease-in-out infinite}'
+    '.ft-t3{animation:ft-tw 7.8s ease-in-out infinite}'
+    '@keyframes ft-tw{0%,100%{opacity:.25}50%{opacity:1}}'
+    '.ft-beacon{animation:ft-bc 2.6s ease-in-out infinite}'
+    '@keyframes ft-bc{0%,60%,100%{opacity:.2}70%,80%{opacity:1}}'
+    '.ft-gl{transform-box:fill-box;transform-origin:center;animation:ft-gl 4.8s ease-in-out infinite}'
+    '@keyframes ft-gl{0%,100%{opacity:.35;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.08)}}'
+    '.ft-dl1{animation-delay:-.8s}.ft-dl2{animation-delay:-1.9s}.ft-dl3{animation-delay:-3.1s}'
+    '.ft-dl4{animation-delay:-4.2s}.ft-dl5{animation-delay:-5.3s}'
+    '.ft-halo{animation:ft-br 7s ease-in-out infinite}'
+    '@keyframes ft-br{0%,100%{opacity:.7}50%{opacity:1}}'
+    f'.ft-code{{animation:ft-code 9s linear infinite}}'
+    f'@keyframes ft-code{{from{{transform:translateY(0)}}to{{transform:translateY(-{f(CODE_H, 2)}px)}}}}'
+    '.ft-scur{animation:ft-blink 1.05s ease-in-out infinite}'
+    '.ft-screen{animation:ft-flick 6s ease-in-out infinite}'
+    '@keyframes ft-flick{0%,100%{opacity:.75}50%{opacity:1}}'
+    '.ft-steam{stroke-dasharray:26 60;animation:ft-steam 2.8s ease-in-out infinite}'
+    '@keyframes ft-steam{0%{stroke-dashoffset:30;opacity:0;transform:translateY(4px)}'
+    '30%{opacity:.7}100%{stroke-dashoffset:-30;opacity:0;transform:translateY(-6px)}}'
+    '.ft-rim{animation:ft-rim 8s ease-in-out infinite}'
+    '@keyframes ft-rim{0%,100%{opacity:.18}50%{opacity:.6}}'
+    '@media (prefers-reduced-motion:reduce){'
+    '.ft-ch,.ft-cur,.ft-t1,.ft-t2,.ft-t3,.ft-beacon,.ft-gl,.ft-halo,.ft-code,.ft-scur,.ft-screen,.ft-steam,.ft-rim{animation:none}'
+    f'.ft-cur{{transform:translateX({f(len(ENLACE) * ADV, 2)}px)}}.ft-beacon{{opacity:.8}}.ft-steam{{opacity:.5}}.ft-rim{{opacity:.35}}}}'
+)
+
+# ================================================================ svg
+defs = f'''<style>{css}</style>
+<clipPath id="ft-clip"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17"/></clipPath>
+<clipPath id="ft-win"><rect x="{WX0}" y="{WY0}" width="{WX1 - WX0}" height="{WY1 - WY0}" rx="14"/></clipPath>
+<clipPath id="ft-above"><rect x="{WX0}" y="{WY0}" width="{WX1 - WX0}" height="{HZ - WY0 + .5}"/></clipPath>
+<clipPath id="ft-scr"><rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" rx="9"/></clipPath>
+<linearGradient id="ft-fadelg" x1="480" x2="590" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="ft-fadel" maskUnits="userSpaceOnUse" x="480" y="{DESK - 2}" width="{W - 480}" height="{H - DESK + 2}"><rect x="480" y="{DESK - 2}" width="{W - 480}" height="{H - DESK + 2}" fill="url(#ft-fadelg)"/></mask>
+<clipPath id="ft-slits">{sun_clip}</clipPath>
+<linearGradient id="ft-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#120a22"/><stop offset=".55" stop-color="#0b0714"/><stop offset="1" stop-color="#05030a"/></linearGradient>
+<radialGradient id="ft-lglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(170 150) scale(330 190)">
+<stop stop-color="#7c3aed" stop-opacity=".22"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+<linearGradient id="ft-sky" x1="0" y1="{WY0}" x2="0" y2="{HZ}" gradientUnits="userSpaceOnUse">
+<stop stop-color="#07040e"/><stop offset=".45" stop-color="#110826"/><stop offset=".8" stop-color="#25104a"/><stop offset="1" stop-color="#4a1d7a"/></linearGradient>
+<radialGradient id="ft-sunhalo" cx="{SUN_CX}" cy="{HZ}" r="{SUN_R + 70}" gradientUnits="userSpaceOnUse">
+<stop offset="{f(SUN_R / (SUN_R + 70), 3)}" stop-color="#a855f7" stop-opacity=".42"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+<linearGradient id="ft-sun" x1="0" y1="{SUN_TOP}" x2="0" y2="{HZ}" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5b21b6"/><stop offset=".45" stop-color="#8b3cf0"/><stop offset=".8" stop-color="#c06cf6"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+<linearGradient id="ft-far" x1="0" y1="{HZ - 44}" x2="0" y2="{HZ}" gradientUnits="userSpaceOnUse"><stop stop-color="#2a1250"/><stop offset="1" stop-color="#1d0d3a"/></linearGradient>
+<linearGradient id="ft-near" x1="0" y1="{HZ - 66}" x2="0" y2="{HZ}" gradientUnits="userSpaceOnUse"><stop stop-color="#170b2f"/><stop offset="1" stop-color="#0d0720"/></linearGradient>
+<linearGradient id="ft-water" x1="0" y1="{HZ}" x2="0" y2="{WY1}" gradientUnits="userSpaceOnUse"><stop stop-color="#1c0c38"/><stop offset="1" stop-color="#07040e"/></linearGradient>
+<radialGradient id="ft-refl" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(120 0 0 40 {SUN_CX} {HZ})">
+<stop stop-color="#c084fc" stop-opacity=".45"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+<radialGradient id="ft-glint"><stop stop-color="#fbf7ff"/><stop offset=".4" stop-color="#e9d5ff" stop-opacity=".75"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
+<linearGradient id="ft-hz" x1="{WX0}" x2="{WX1}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#a855f7" stop-opacity=".2"/><stop offset="{f((SUN_CX - WX0) / (WX1 - WX0), 3)}" stop-color="#f5d0fe"/><stop offset="1" stop-color="#a855f7" stop-opacity=".2"/></linearGradient>
+<linearGradient id="ft-desk" x1="0" y1="{DESK}" x2="0" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#1b1030"/><stop offset="1" stop-color="#0b0714"/></linearGradient>
+<linearGradient id="ft-deskl" x1="480" x2="{W}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#c084fc" stop-opacity="0"/><stop offset=".45" stop-color="#d8b4fe" stop-opacity=".7"/><stop offset="1" stop-color="#c084fc" stop-opacity=".1"/></linearGradient>
+<linearGradient id="ft-crt" x1="0" y1="{MY0}" x2="0" y2="{MY1}" gradientUnits="userSpaceOnUse"><stop stop-color="#2a1a48"/><stop offset="1" stop-color="#170d2b"/></linearGradient>
+<radialGradient id="ft-scrg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix({(SX1 - SX0) / 1.4} 0 0 {(SY1 - SY0) / 1.2} {(SX0 + SX1) / 2} {(SY0 + SY1) / 2})">
+<stop stop-color="#2a1150"/><stop offset="1" stop-color="#0a0616"/></radialGradient>
+<radialGradient id="ft-spill" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(130 0 0 22 {(MX0 + MX1) / 2} {DESK + 2})">
+<stop stop-color="#a855f7" stop-opacity=".35"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+<linearGradient id="ft-h1" x1="{f(LX)}" x2="{f(h1['x_start'] + h1['width'])}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#f6eeff"/><stop offset="1" stop-color="#e2cdff"/></linearGradient>
+<linearGradient id="ft-h2" x1="{f(LX)}" x2="{f(h2['x_start'] + h2['width'])}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#c084fc"/><stop offset=".6" stop-color="#d77cf9"/><stop offset="1" stop-color="#e879f9"/></linearGradient>
+<filter id="ft-blur" x="{LX - 20}" y="{L2Y - 60}" width="{f(h2['width'] + 40)}" height="90" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+<radialGradient id="ft-cglow" cx=".5" cy=".5" r=".5"><stop stop-color="#c084fc" stop-opacity=".55"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
+<linearGradient id="ft-border" x1="0" y1="0" x2="{W}" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#4a2f7a"/><stop offset=".5" stop-color="#2a1a45"/><stop offset="1" stop-color="#45277a"/></linearGradient>
+<linearGradient id="ft-top" x1="40" x2="920" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c084fc" stop-opacity="0"/><stop offset=".5" stop-color="#d8b4fe" stop-opacity=".45"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></linearGradient>
+<linearGradient id="ft-rimg" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#7c3aed" stop-opacity=".1"/><stop offset=".5" stop-color="#c084fc"/><stop offset="1" stop-color="#7c3aed" stop-opacity=".1"/></linearGradient>
+{tb['defs']}'''
+
+scene = f'''<g clip-path="url(#ft-win)">
+<rect x="{WX0}" y="{WY0}" width="{WX1 - WX0}" height="{HZ - WY0}" fill="url(#ft-sky)"/>
+{star_svg}
+<circle class="ft-halo" cx="{SUN_CX}" cy="{HZ}" r="{SUN_R + 70}" fill="url(#ft-sunhalo)"/>
+<g clip-path="url(#ft-above)"><circle cx="{SUN_CX}" cy="{HZ}" r="{SUN_R}" fill="url(#ft-sun)" clip-path="url(#ft-slits)"/></g>
+<g fill="url(#ft-far)">{far_svg}</g>
+<g fill="url(#ft-near)">{near_svg}</g>
+{win_svg}
+<rect x="{WX0}" y="{HZ}" width="{WX1 - WX0}" height="{WY1 - HZ}" fill="url(#ft-water)"/>
+<rect x="{WX0}" y="{HZ}" width="{WX1 - WX0}" height="{WY1 - HZ}" fill="url(#ft-refl)"/>
+{glint_svg}
+<rect x="{WX0}" y="{HZ - .6}" width="{WX1 - WX0}" height="1.2" fill="url(#ft-hz)"/>
+</g>
+<rect x="{(WX0 + WX1) / 2 - 3}" y="{WY0}" width="6" height="{WY1 - WY0}" fill="#1a1030" stroke="#3b2566"/>
+<rect x="{WX0}" y="{WY0}" width="{WX1 - WX0}" height="{WY1 - WY0}" rx="14" fill="none" stroke="#3b2566" stroke-width="3"/>
+<rect x="{WX0 - 10}" y="{WY1}" width="{WX1 - WX0 + 20}" height="5" rx="2.5" fill="#24163d"/>
+<g mask="url(#ft-fadel)"><rect x="480" y="{DESK}" width="{W - 480}" height="{H - DESK}" fill="url(#ft-desk)"/>
+<rect x="480" y="{DESK}" width="{W - 480}" height="1.2" fill="url(#ft-deskl)"/></g>
+<ellipse cx="{(MX0 + MX1) / 2}" cy="{DESK + 2}" rx="130" ry="22" fill="url(#ft-spill)"/>
+<path d="M{MX0 + 52} {MY1}L{MX0 + 44} {DESK}H{MX1 - 44}L{MX1 - 52} {MY1}Z" fill="#1d1233" stroke="#3b2566"/>
+<rect x="{MX0}" y="{MY0}" width="{MX1 - MX0}" height="{MY1 - MY0}" rx="14" fill="url(#ft-crt)" stroke="#4a2f7a" stroke-width="1.5"/>
+<rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" rx="9" fill="url(#ft-scrg)" stroke="#0a0616" stroke-width="2"/>
+<g clip-path="url(#ft-scr)"><g class="ft-screen"><g class="ft-code">{code}</g></g>
+<rect class="ft-scur" x="{SX0 + 9}" y="{SY1 - 13}" width="6" height="7" rx="1" fill="#f3e8ff"/></g>
+<rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" rx="9" fill="none" stroke="#c084fc" stroke-opacity=".35"/>
+<circle cx="{MX1 - 17}" cy="{MY0 + 28}" r="5" fill="#120a20" stroke="#4a2f7a"/><circle cx="{MX1 - 17}" cy="{MY0 + 46}" r="5" fill="#120a20" stroke="#4a2f7a"/>
+<g fill="#0f0a1c">{''.join(f'<rect x="{MX1 - 23}" y="{MY0 + 62 + i * 6}" width="12" height="2.4" rx="1.2"/>' for i in range(4))}</g>
+<circle class="ft-beacon" cx="{MX1 - 17}" cy="{MY1 - 12}" r="2" fill="#e879f9"/>
+<path d="M{KX0 + 6} {KY0}H{KX1 - 2}L{KX1 + 4} {KY1}H{KX0}Z" fill="#1d1233" stroke="#3b2566"/>
+<g fill="#2f1f50">{keys}</g>
+{steam}
+<path d="M896 {DESK}V238H922V{DESK}Z" fill="#24163d" stroke="#4a2f7a"/>
+<path d="M922 244c8 0 8 12 0 12" fill="none" stroke="#4a2f7a" stroke-width="2"/>
+<rect x="896" y="238" width="26" height="3" fill="#c084fc" opacity=".55"/>'''
+
+text = f'''{band_svg}
+<g transform="translate({f(EYE_X)} {EY})" fill="#cbb8ec">{eye['svg']}</g>
+<path d="{h1['d']}" fill="url(#ft-h1)"/>
+<path d="{h2['d']}" fill="#a855f7" opacity=".55" filter="url(#ft-blur)"/>
+<path d="{h2['d']}" fill="url(#ft-h2)"/>
+<rect x="{LX}" y="{BY}" width="{BW}" height="{BH}" rx="12" fill="#0d0819" stroke="#3b2566"/>
+<rect class="ft-rim" x="{LX + 1}" y="{BY + 1}" width="{BW - 2}" height="{BH - 2}" rx="11" fill="none" stroke="#c084fc"/>
+<g transform="translate({f(LX + BPAD)} {f(TBASE)})" fill="#e879f9">{pr['svg']}</g>
+<g transform="translate({f(MX)} {f(TBASE)})" fill="#f3e8ff">{typed}</g>
+<g class="ft-cur"><rect x="{f(MX - 8)}" y="{f(TBASE - 24)}" width="{CUR_W + 16}" height="38" fill="url(#ft-cglow)"/>
+<rect x="{f(MX + 1)}" y="{f(TBASE - 15)}" width="{CUR_W}" height="19" rx="1.5" fill="#c084fc"/></g>'''
+
+aria = f'{LINEA1} {LINEA2} {ENLACE}'
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+       f'aria-label="{escape(aria)}"><title>KharlzDev · {escape(LINEA1 + " " + LINEA2)}</title><defs>{defs}</defs>'
+       f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="url(#ft-bg)"/>'
+       f'<g clip-path="url(#ft-clip)"><rect width="{W}" height="{H}" fill="url(#ft-lglow)"/>{scene}</g>'
+       f'{text}'
+       f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="url(#ft-border)"/>'
+       f'<rect x="40" y="1" width="880" height="1" fill="url(#ft-top)"/>'
+       f'</svg>').replace('\n', '')
 ruta = guardar('footer.svg', svg)
-print(f'{ruta}: {len(svg.encode()) / 1024:.1f} KB')
+print(f'{ruta}: {len(svg.encode()) / 1024:.1f} KB · enlace escrito de {T0} s a {T_END:.2f} s · barra de {BW} px')

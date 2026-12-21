@@ -13,7 +13,7 @@ cambia editando el SVG: se cambia en su generador y se regenera la imagen**.
 | `sobre-mi/generar.py` | `assets/sobre-mi.svg` | `SENT` (las frases de la descripción) |
 | `tecnologias/generar.py` | `assets/tecnologias.svg` | `FILAS` (área, descripción y tecnologías de cada fila; los logos están en `tecnologias/logos.py`) |
 | `trabajando/generar.py` | `assets/trabajando.svg` | `TILES` (título y descripción de cada casilla) |
-| `footer/generar.py` | `assets/footer.svg` | `TITULO` y `LEMA` |
+| `footer/generar.py` | `assets/footer.svg` | `ETIQUETA`, `LINEA1`, `LINEA2` y `ENLACE` (cierre «Construyamos algo juntos») |
 | `generar_todo.py` | todas las anteriores | regenera todo y lo comprueba |
 | `vista_previa.html` | — | ábrelo en el navegador para ver las imágenes en tema oscuro y claro |
 | `herramientas/` | — | `text2path.py` y `textblock.py` (texto → trazos), `bandas.py` (forma de las bandas), `check_svg.py` (comprobaciones) y `comun.py` (rutas) |

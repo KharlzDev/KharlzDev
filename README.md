@@ -28,8 +28,8 @@
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Contacto
 
-¿Te interesa la IA, el desarrollo web o tienes una idea entre manos? Date una vuelta por mis [repositorios](https://github.com/KharlzDev?tab=repositories): siempre hay algo nuevo en marcha.
+<img src="./assets/footer.svg" width="100%" alt="Hablemos. Construyamos algo juntos. github.com/KharlzDev" />
 
+<div align="center">
 <a href="https://github.com/KharlzDev?tab=repositories"><img src="https://img.shields.io/badge/Mis_repositorios-KharlzDev-7c3aed?style=for-the-badge&logo=github&logoColor=f3e8ff&labelColor=0b0714" alt="Mis repositorios en GitHub" /></a>
-
-<img src="./assets/footer.svg" width="100%" alt="Gracias por pasar por aquí — enjoy the process" />
+</div>
