@@ -3,8 +3,8 @@
 
 Uso:  python3 src/sobre-mi/generar.py      (o python3 src/generar_todo.py para regenerarlo todo)
 
-Textos: SENT (las tres frases de «cat sobre-mi.txt») y LEMA (salida de «echo $LEMA»); los comandos están en
-`spec`. Si cambias algo, actualiza también el texto alternativo (alt) de la imagen en el README.md.
+Textos: SENT (las frases de «cat sobre-mi.txt»; el lema «Enjoy the process» ahora está en la cabecera);
+los comandos están en `spec`. Si cambias algo, actualiza también el texto alternativo (alt) de la imagen en el README.md.
 
 Animación en bucle de C = 22 s (solo CSS; con «reducir movimiento» se ve la sesión completa, quieta):
 se escriben los comandos letra a letra, aparecen sus salidas, se mantiene ~15 s para leerla, se escribe
@@ -32,25 +32,21 @@ y = Y1
 ys['c1'] = y; y += LEAD
 ys['o1'] = y; y += LEAD + GAP
 ys['c2'] = y; y += LEAD
-ys['s1'] = y; y += LEAD
-ys['s2'] = y; y += LEAD
-ys['s3'] = y; y += LEAD + GAP
-ys['c3'] = y; y += LEAD
-ys['o3'] = y; y += LEAD + GAP
+SENT = ['Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz.',
+        'Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo.']
+SK = [f's{i + 1}' for i in range(len(SENT))]
+for k in SK:
+    ys[k] = y; y += LEAD
+y += GAP
 ys['c4'] = y
 H = ys['c4'] + 4 + 31  # cursor bottom + padding (matches the top gap)
 
-SENT = ['Construyo aplicaciones full-stack y me apasiona darles superpoderes con inteligencia artificial.',
-        'Me encanta llevar la IA al backend y a la web para resolver problemas reales.',
-        'Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo.']
-LEMA = 'Enjoy the process'
 
 # palette
 VOID, INK, INK2, LINE, LINE2 = '#05030a', '#0b0714', '#120a20', '#2a1a45', '#3b2566'
 V700, V600, P500, P400, P300 = '#6d28d9', '#7c3aed', '#a855f7', '#c084fc', '#d8b4fe'
 LILAC, MUTED, FUCH = '#f3e8ff', '#a99bc4', '#e879f9'
 
-LEMA_C = ('#f3e8ff', '#c084fc', '#e879f9')
 PX = X0 + 4 * CW   # command column (after "~ ❯ ")
 
 # ---------------------------------------------------------------- glyphs
@@ -63,22 +59,17 @@ spec = {
         {'id': 'chev', 'text': '❯', 'style': 'b', 'x': X0 + 2 * CW, 'y': 0},
         {'id': 'c1', 'text': 'whoami', 'style': 'b', 'x': PX, 'y': 0},
         {'id': 'c2', 'text': 'cat sobre-mi.txt', 'style': 'b', 'x': PX, 'y': 0},
-        {'id': 'c3', 'text': 'echo $LEMA', 'style': 'b', 'x': PX, 'y': 0},
         {'id': 'o1', 'text': 'KharlzDev', 'style': 'b', 'x': X0, 'y': 0},
         {'id': 'bul', 'text': '▸', 'style': 'b', 'x': X0, 'y': 0},
-        {'id': 's1', 'text': SENT[0], 'style': 'm', 'x': X0 + 2 * CW, 'y': 0},
-        {'id': 's2', 'text': SENT[1], 'style': 'm', 'x': X0 + 2 * CW, 'y': 0},
-        {'id': 's3', 'text': SENT[2], 'style': 'm', 'x': X0 + 2 * CW, 'y': 0},
-        {'id': 'o3', 'text': LEMA, 'style': 'b', 'x': X0, 'y': 0},
+        *[{'id': k, 'text': t, 'style': 'm', 'x': X0 + 2 * CW, 'y': 0} for k, t in zip(SK, SENT)],
         {'id': 'c4', 'text': 'clear', 'style': 'b', 'x': PX, 'y': 0},
         {'id': 'title', 'text': 'kharlz@dev: ~', 'style': 'm', 'x': 0, 'y': 0},
-        {'id': 'spark', 'text': '✦', 'style': 'b', 'x': 0, 'y': 0},
     ]}
 tb = layout(spec)
 if tb['missing']:
     sys.exit(f'La fuente no tiene estos caracteres: {" ".join(tb["missing"])}. Cámbialos en el texto.')
 L = {k: v[0] for k, v in tb['lines'].items()}
-for k in ('s1', 's2', 's3'):
+for k in SK:
     right = L[k]['x'] + L[k]['width']
     if right > W - 28:
         sys.exit(f'La frase {k} es demasiado larga para la terminal (acaba en x={right:.0f}; máximo {W - 28}): acórtala.')
@@ -187,11 +178,8 @@ T['k1'] = type_times('whoami', T['p1'] + WAIT)
 T['o1'] = T['k1'][-1] + ENTER
 T['p2'] = T['o1'] + NEXT
 T['k2'] = type_times('cat sobre-mi.txt', T['p2'] + WAIT)
-T['o2'] = [T['k2'][-1] + ENTER + i * STAG for i in range(3)]
-T['p3'] = T['o2'][-1] + NEXT
-T['k3'] = type_times('echo $LEMA', T['p3'] + WAIT)
-T['o3'] = T['k3'][-1] + ENTER
-T['p4'] = T['o3'] + 0.42
+T['o2'] = [T['k2'][-1] + ENTER + i * STAG for i in range(len(SENT))]
+T['p4'] = T['o2'][-1] + NEXT
 T['k4'] = type_times('clear', C - 1.12)          # starts typing "clear" after the reading hold
 T['e4'] = T['k4'][-1] + 0.30                     # Enter
 T['clr'] = T['e4'] + 0.04                        # the screen clears
@@ -278,25 +266,10 @@ path_x1 = PX + 16 * CW
 underline = (f'<rect class="ab-a" style="animation-name:{vis(k2[-1] + 0.12, CLR, fade_in=0.3)}" x="{n(path_x0)}" y="3" '
              f'width="{n(path_x1 - path_x0)}" height="1" fill="{P300}" opacity=".55"/>')
 body.append(line(ys['c2'], prompt('c2', T['p2']) + c2_html + underline + cur))
-for i, k in enumerate(('s1', 's2', 's3')):
+for i, k in enumerate(SK):
     body.append(output(T['o2'][i], line(ys[k],
         f'<g fill="{P500}" transform="translate(44.5 -5.05) scale(1.4) translate(-44.5 5.05)">{glyph_uses("bul")}</g>'
         f'<g fill="#e7dcf7">{glyph_uses(k)}</g>')))
-
-# group 3 ---------------------------------------------------------------
-cur = cursor_moving(3, T['p3'], T['k3'], T['o3'])
-c3 = re.findall(r'<use [^>]+/>', typed('c3', T['k3']))
-c3_html = f'<g fill="{P300}">{"".join(c3[:4])}</g><g fill="{FUCH}">{"".join(c3[4:])}</g>'
-body.append(line(ys['c3'], prompt('c3', T['p3']) + c3_html + cur))
-lema_w = L['o3']['width']
-spx = X0 + lema_w + CW
-lema_spark = (f'<g class="ab-sp" fill="{FUCH}"><use href="#ab-g-b-uni2726" x="{n(spx)}" '
-              f'transform="translate({n(spx + 4.5)} -5) scale(1.25) translate({n(-spx - 4.5)} 5)"/></g>')
-body.append(output(T['o3'], line(ys['o3'], lema_spark +
-                 f'<g class="ab-gl" filter="url(#ab-blur)"><rect x="{n(X0 - 1)}" y="-16" width="{n(lema_w + 2)}" '
-                 f'height="22" fill="url(#ab-lemg)" clip-path="url(#ab-lc)"/></g>'
-                 f'<rect x="{n(X0 - 1)}" y="-16" width="{n(lema_w + 2)}" height="22" fill="url(#ab-lema)" '
-                 f'clip-path="url(#ab-lc)"/>')))
 
 # group 4: final prompt, blinking cursor during the reading hold, then "clear" is typed -----
 cur4 = cursor_moving(4, T['k4'][0] - 0.012, T['k4'], T['e4'])
@@ -324,20 +297,15 @@ css = (
     '.ab-mc,.ab-x{opacity:0}'
     '.ab-bl{animation:ab-blink 1.1s ease-in-out infinite}'
     '@keyframes ab-blink{0%,42%{opacity:1}55%,92%{opacity:0}100%{opacity:1}}'
-    '.ab-gl{opacity:.55;animation:ab-breathe 4.4s ease-in-out infinite}'
-    '@keyframes ab-breathe{0%,100%{opacity:.45}50%{opacity:1}}'
-    '.ab-sp{transform-box:fill-box;transform-origin:center;animation:ab-tw 3.6s ease-in-out infinite}'
-    '@keyframes ab-tw{0%,100%{opacity:.55;transform:scale(.72)}50%{opacity:1;transform:scale(1.08)}}'
     '.ab-rim{animation:ab-rim 6s ease-in-out infinite}'
     '@keyframes ab-rim{0%,100%{opacity:.25}50%{opacity:.7}}'
     + ''.join(KF) +
     # reduced motion: the finished session, static (moving cursors and the "clear" command stay hidden)
     '@media (prefers-reduced-motion:reduce){'
-    '.ab-a,.ab-bl,.ab-gl,.ab-sp,.ab-rim{animation:none!important}'
-    '.ab-gl{opacity:.6}.ab-rim{opacity:.45}}'
+    '.ab-a,.ab-bl,.ab-rim{animation:none!important}'
+    '.ab-rim{opacity:.45}}'
 )
 
-lx0, lx1 = X0, X0 + lema_w
 defs = (
     f'<style>{css}</style>'
     f'<clipPath id="ab-clip"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
@@ -353,22 +321,15 @@ defs = (
     f'<stop offset=".3" stop-color="{V600}"/><stop offset=".55" stop-color="{P400}"/>'
     f'<stop offset=".75" stop-color="{FUCH}"/>'
     f'<stop offset="1" stop-color="{FUCH}" stop-opacity="0"/></linearGradient>'
-    f'<linearGradient id="ab-lema" gradientUnits="userSpaceOnUse" x1="{n(lx0)}" y1="0" x2="{n(lx1)}" y2="0">'
-    f'<stop offset="0" stop-color="{LEMA_C[0]}"/><stop offset=".5" stop-color="{LEMA_C[1]}"/>'
-    f'<stop offset="1" stop-color="{LEMA_C[2]}"/></linearGradient>'
-    f'<linearGradient id="ab-lemg" gradientUnits="userSpaceOnUse" x1="{n(lx0)}" y1="0" x2="{n(lx1)}" y2="0">'
-    f'<stop offset="0" stop-color="{V600}"/><stop offset="1" stop-color="{FUCH}"/></linearGradient>'
-    f'<filter id="ab-blur" x="-15%" y="-80%" width="130%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>'
     f'<filter id="ab-blur2" x="-200%" y="-50%" width="500%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'
     f'<linearGradient id="ab-sep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{LINE}"/>'
     f'<stop offset=".5" stop-color="#4a2a80"/><stop offset="1" stop-color="{LINE}"/></linearGradient>'
     f'<linearGradient id="ab-rimg" x1="0" y1="0" x2="0" y2="1">'
     f'<stop offset="0" stop-color="{P400}" stop-opacity=".6"/><stop offset=".45" stop-color="{P400}" stop-opacity="0"/></linearGradient>'
-    + f'<clipPath id="ab-lc">{glyph_uses("o3")}</clipPath>'
     + re.sub(r'(<path id="ab-g-[^"]+" d=")([^"]+)"', lambda m: m.group(1) + minify_d(m.group(2)) + '"', tb['defs'])
 )
 
-ARIA = f'Sobre mí, en una terminal. whoami: KharlzDev. cat sobre-mi.txt: {SENT[0]} {SENT[1]} {SENT[2]} echo $LEMA: {LEMA}.'
+ARIA = f'Sobre mí, en una terminal. whoami: KharlzDev. cat sobre-mi.txt: {" ".join(SENT)}'
 svg = (
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
     f'aria-label="{escape(ARIA)}">'

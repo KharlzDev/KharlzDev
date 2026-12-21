@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="KharlzDev — AI &amp; Full-Stack Engineer. «Me gusta aprender construyendo y disfrutar el proceso.»" />
+<img src="./assets/header.svg" width="100%" alt="KharlzDev — AI &amp; Full-Stack Engineer. «Enjoy the process»" />
 
 </div>
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Sobre mí
 
-<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones full-stack y me apasiona darles superpoderes con inteligencia artificial. Me encanta llevar la IA al backend y a la web para resolver problemas reales. Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo. Lema: Enjoy the process." />
+<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz. Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo." />
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Tecnologías
 

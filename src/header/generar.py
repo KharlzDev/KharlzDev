@@ -4,8 +4,7 @@
 Uso:  python3 src/header/generar.py        (o python3 src/generar_todo.py para regenerarlo todo)
 
 Textos: NAME (nombre), TAGLINE (título profesional; se muestra en mayúsculas entre dos grupos de bandas
-moradas), MOTTO (lema que se escribe en la barra) y TINT
-(parte del lema resaltada en lila). La descripción accesible (aria-label) se deriva de ellos; si los cambias,
+moradas) y MOTTO (lema que se escribe en la barra, en negrita con el degradado LEMA_C y un brillo suave). La descripción accesible (aria-label) se deriva de ellos; si los cambias,
 actualiza también el texto alternativo (alt) de la imagen en el README.md.
 
 Escena: cielo nocturno synthwave, sol con rendijas sobre el horizonte y rejilla en perspectiva.
@@ -33,10 +32,8 @@ CX = 480
 
 NAME = 'KharlzDev'
 TAGLINE = 'AI & Full-Stack Engineer'    # título profesional (se muestra en mayúsculas)
-MOTTO = 'Me gusta aprender construyendo y disfrutar el proceso.'
-TINT = 'disfrutar el proceso'      # parte del lema resaltada en lila ('' = ninguna)
-TINT_FROM = MOTTO.find(TINT) if TINT else -1
-TINT_TO = TINT_FROM + len(TINT) if TINT_FROM >= 0 else -1
+MOTTO = 'Enjoy the process'
+LEMA_C = ('#f3e8ff', '#c084fc', '#e879f9')   # degradado del lema (el mismo que el lema de «Sobre mí»)
 
 
 def f(v, d=2):
@@ -85,7 +82,7 @@ spec = {
     'lines': [
         {'id': 'eyebrow', 'text': TAGLINE.upper(), 'style': 'e', 'x': CX, 'y': EY, 'anchor': 'middle', 'tracking': ETR},
         {'id': 'prompt', 'text': '❯', 'style': 'p', 'x': TX, 'y': TBASE},
-        {'id': 'motto', 'text': MOTTO, 'style': 'm', 'x': MX, 'y': TBASE},
+        {'id': 'motto', 'text': MOTTO, 'style': 'p', 'x': MX, 'y': TBASE},
     ]}
 tb = layout(spec)
 if tb['missing']:
@@ -107,13 +104,13 @@ for i, ch in enumerate(MOTTO):
     key_t.append(t)
 T_END = key_t[-1]
 D_MOVE = T_END + 0.01
-char_svg_main, char_svg_tint = [], []
+char_svg = []
 for i, c in enumerate(motto['chars']):
     if not c['use']:
         continue
     # each glyph appears 20 ms before the cursor steps off its cell (hidden under the opaque block): no gaps
     u = c['use'].replace('<use ', f'<use class="hd-ch" style="animation-delay:{f(key_t[i] - .02)}s" ')
-    (char_svg_tint if TINT_FROM <= i < TINT_TO else char_svg_main).append(u)
+    char_svg.append(u)
 cur_frames = ['0%{transform:translateX(0)}'] + [
     f'{f(tk / D_MOVE * 100, 3)}%{{transform:translateX({f((i + 1) * ADV)}px)}}' for i, tk in enumerate(key_t)] + [
     f'100%{{transform:translateX({f(len(MOTTO) * ADV)}px)}}']   # explicit end frame: fill-forwards holds it
@@ -269,6 +266,8 @@ css = f'''
 .hd-B{{animation:hd-band .5s cubic-bezier(.2,.8,.2,1) var(--d) both}}
 .hd-rl{{transform-box:fill-box;transform-origin:100% 50%;animation:hd-grow .7s cubic-bezier(.2,.8,.2,1) .9s both}}
 .hd-rr{{transform-box:fill-box;transform-origin:0 50%;animation:hd-grow .7s cubic-bezier(.2,.8,.2,1) .9s both}}
+.hd-lg{{animation:hd-lbreathe 4.4s ease-in-out {f(T_END)}s infinite both}}
+@keyframes hd-lbreathe{{0%,100%{{opacity:.45}}50%{{opacity:1}}}}
 .hd-tile{{animation:hd-up .55s cubic-bezier(.2,.8,.2,1) 1.25s both}}
 .hd-sheen{{animation:hd-sheen 11s cubic-bezier(.45,0,.55,1) {SHEEN_T0}s infinite}}
 .hd-Bg{{opacity:0;animation:hd-bglint 11s ease-in-out infinite}}
@@ -297,7 +296,7 @@ css = f'''
 @keyframes hd-met{{0%{{opacity:0;transform:translate(0,0)}}.6%{{opacity:1}}4.6%{{opacity:0;transform:translate(var(--mx),var(--my))}}100%{{opacity:0;transform:translate(var(--mx),var(--my))}}}}
 @media (prefers-reduced-motion:reduce){{
 .hd-ch,.hd-cur,.hd-hl,.hd-rim,.hd-glow,.hd-halo,.hd-t1,.hd-t2,.hd-t3,.hd-ray,.hd-hz,.hd-sun,.hd-fin1,.hd-fin2,.hd-fin3,.hd-fin4,
-.hd-L,.hd-gA,.hd-gB,.hd-E,.hd-B,.hd-Bg,.hd-rl,.hd-rr,.hd-tile,.hd-sheen,.hd-met{{animation:none}}
+.hd-L,.hd-gA,.hd-gB,.hd-E,.hd-B,.hd-Bg,.hd-rl,.hd-rr,.hd-tile,.hd-sheen,.hd-met,.hd-lg{{animation:none}}.hd-lg{{opacity:.6}}
 .hd-ray{{stroke-dashoffset:0}}.hd-cur{{transform:translateX({f(len(MOTTO) * ADV)}px)}}.hd-st{{opacity:.6}}.hd-rim{{opacity:.45}}.hd-glow{{opacity:.75}}.hd-gA,.hd-gB,.hd-met{{opacity:0}}
 }}
 '''.strip().replace('\n', '')
@@ -348,6 +347,12 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <linearGradient id="hd-rule-r" x1="0" x2="1"><stop stop-color="#c084fc"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
 <linearGradient id="hd-border" x1="0" y1="0" x2="{W}" y2="{H}" gradientUnits="userSpaceOnUse"><stop stop-color="#4a2f7a"/><stop offset=".5" stop-color="#2a1a45"/><stop offset="1" stop-color="#45277a"/></linearGradient>
 <linearGradient id="hd-top" x1="40" x2="920" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c084fc" stop-opacity="0"/><stop offset=".5" stop-color="#d8b4fe" stop-opacity=".45"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></linearGradient>
+<linearGradient id="hd-lema-g" x1="{f(MX)}" x2="{f(MX + motto['width'])}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="{LEMA_C[0]}"/><stop offset=".5" stop-color="{LEMA_C[1]}"/><stop offset="1" stop-color="{LEMA_C[2]}"/></linearGradient>
+<linearGradient id="hd-lema-gw" x1="{f(MX)}" x2="{f(MX + motto['width'])}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7c3aed"/><stop offset="1" stop-color="#e879f9"/></linearGradient>
+<mask id="hd-lmask" maskUnits="userSpaceOnUse" x="{f(MX - 2)}" y="{f(TBASE - 20)}" width="{f(motto['width'] + 4)}" height="26"><g fill="#fff">{''.join(char_svg)}</g></mask>
+<filter id="hd-lblur" x="{f(MX - 20)}" y="{f(TBASE - 36)}" width="{f(motto['width'] + 40)}" height="56" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5"/></filter>
 <path id="hd-name" d="{name['d']}"/>
 <clipPath id="hd-nclip"><use href="#hd-name"/></clipPath>
 {letter_defs}
@@ -386,8 +391,8 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <rect x="{f(BX)}" y="{BY}" width="{BW}" height="{BH}" rx="12" fill="#0d0819" fill-opacity=".96" stroke="#3b2566"/>
 <rect class="hd-rim" x="{f(BX + 1)}" y="{BY + 1}" width="{BW - 2}" height="{BH - 2}" rx="11" fill="none" stroke="#c084fc"/>
 <g fill="#e879f9">{prompt['svg']}</g>
-<g fill="#f3e8ff">{''.join(char_svg_main)}</g>
-<g fill="#d8b4fe">{''.join(char_svg_tint)}</g>
+<g class="hd-lg" filter="url(#hd-lblur)"><rect x="{f(MX - 2)}" y="{f(TBASE - 20)}" width="{f(motto['width'] + 4)}" height="26" fill="url(#hd-lema-gw)" mask="url(#hd-lmask)"/></g>
+<rect x="{f(MX - 2)}" y="{f(TBASE - 20)}" width="{f(motto['width'] + 4)}" height="26" fill="url(#hd-lema-g)" mask="url(#hd-lmask)"/>
 <g class="hd-cur"><rect x="{f(MX - 8)}" y="{f(TBASE - 26)}" width="{f(CUR_W + 18)}" height="41" fill="url(#hd-cglow)"/><rect x="{f(MX + 1)}" y="{f(TBASE - 16)}" width="{CUR_W}" height="21" rx="1.5" fill="#c084fc"/></g>
 </g>
 </g>

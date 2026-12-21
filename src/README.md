@@ -8,9 +8,9 @@ cambia editando el SVG: se cambia en su generador y se regenera la imagen**.
 
 | Archivo | Genera | Textos que puedes cambiar |
 |---|---|---|
-| `header/generar.py` | `assets/header.svg` | `NAME`, `TAGLINE` (título profesional), `MOTTO` y `TINT` (parte del lema resaltada) |
+| `header/generar.py` | `assets/header.svg` | `NAME`, `TAGLINE` (título profesional), `MOTTO` (lema de la barra) y `LEMA_C` (su degradado) |
 | `bandas/generar.py` | `assets/bandas.svg` | — (emblema de bandas moradas de los títulos de sección) |
-| `sobre-mi/generar.py` | `assets/sobre-mi.svg` | `SENT` (las tres frases) y `LEMA` |
+| `sobre-mi/generar.py` | `assets/sobre-mi.svg` | `SENT` (las frases de la descripción) |
 | `trabajando/generar.py` | `assets/trabajando.svg` | `TILES` (título y descripción de cada casilla) |
 | `footer/generar.py` | `assets/footer.svg` | `TITULO` y `LEMA` |
 | `generar_todo.py` | todas las anteriores | regenera todo y lo comprueba |
