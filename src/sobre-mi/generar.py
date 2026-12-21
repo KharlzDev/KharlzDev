@@ -33,7 +33,7 @@ ys['c1'] = y; y += LEAD
 ys['o1'] = y; y += LEAD + GAP
 ys['c2'] = y; y += LEAD
 SENT = ['Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz.',
-        'Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo.']
+        'Me enfoco en código limpio, buen rendimiento y soluciones a problemas reales.']
 SK = [f's{i + 1}' for i in range(len(SENT))]
 for k in SK:
     ys[k] = y; y += LEAD

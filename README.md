@@ -6,7 +6,7 @@
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Sobre mí
 
-<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz. Disfruto el camino tanto como el resultado: entender, construir, probar y seguir aprendiendo." />
+<img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz. Me enfoco en código limpio, buen rendimiento y soluciones a problemas reales." />
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Tecnologías
 
