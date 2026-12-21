@@ -11,13 +11,12 @@ cambia editando el SVG: se cambia en su generador y se regenera la imagen**.
 | `header/generar.py` | `assets/header.svg` | `NAME`, `TAGLINE` (título profesional), `MOTTO` (lema de la barra) y `LEMA_C` (su degradado) |
 | `bandas/generar.py` | `assets/bandas.svg` | — (emblema de bandas moradas de los títulos de sección) |
 | `sobre-mi/generar.py` | `assets/sobre-mi.svg` | `SENT` (las frases de la descripción) |
+| `tecnologias/generar.py` | `assets/tecnologias.svg` | `FILAS` (área, descripción y tecnologías de cada fila; los logos están en `tecnologias/logos.py`) |
 | `trabajando/generar.py` | `assets/trabajando.svg` | `TILES` (título y descripción de cada casilla) |
 | `footer/generar.py` | `assets/footer.svg` | `TITULO` y `LEMA` |
 | `generar_todo.py` | todas las anteriores | regenera todo y lo comprueba |
 | `vista_previa.html` | — | ábrelo en el navegador para ver las imágenes en tema oscuro y claro |
 | `herramientas/` | — | `text2path.py` y `textblock.py` (texto → trazos), `bandas.py` (forma de las bandas), `check_svg.py` (comprobaciones) y `comun.py` (rutas) |
-
-`assets/tecnologias.svg` no tiene generador: usa texto normal y se edita a mano ([ver más abajo](#tecnologías)).
 
 ## Títulos de sección
 
@@ -51,27 +50,14 @@ cuando el destello recorre el nombre.
 Si algo no cabe, el generador se detiene y explica qué acortar: por ejemplo, una descripción de más de dos
 líneas, una frase demasiado larga para la terminal o un carácter que la fuente no tiene (como un emoji).
 
-## Tecnologías
+## Stack tecnológico
 
-`assets/tecnologias.svg` se edita a mano. Cada tecnología es un bloque como este:
+`assets/tecnologias.svg` sale de `tecnologias/generar.py`: una fila por área con su icono, su descripción y
+las fichas de sus tecnologías. Para añadir una tecnología, pon su logo en `tecnologias/logos.py` (SVG en una
+caja de 30 px) y su nombre en la lista `techs` de la fila. Caben 4 fichas por fila y la descripción debe
+ocupar como mucho 2 líneas; el generador avisa si algo no cabe.
 
-```svg
-<g transform="translate(228 23)">                                   <!-- posición de la casilla -->
-  <rect width="170" height="66" rx="10" fill="#120a20" stroke="#3b2566"/>
-  <rect x="1" y="1" width="168" height="64" rx="9" fill="none" stroke="#a78bfa" class="rim r0"/>  <!-- borde que respira -->
-  <g transform="translate(12 18)"><g class="lift l0"><g transform="scale(1.25)" fill="#659ad2">
-    <path d="…"/>                                                    <!-- logo de 24×24 que flota -->
-  </g></g></g>
-  <text x="51" y="39" font-weight="600" font-size="18" fill="#f3e8ff">C++</text>
-</g>
-```
-
-Las columnas están en x = 228, 410, 592 y 774. Las filas están en y = 23 (Backend y sistemas, borde `#a78bfa`),
-100 (Web, `#c084fc`) y 177 (Datos y automatización, `#e879f9`). Las clases `l0`…`l10` y `r0`…`r10` desfasan
-la animación de cada casilla y están definidas en el `<style>` del principio. Después de editar:
-`python3 src/generar_todo.py --solo-comprobar`.
-
-`assets/stack-v3.svg` es el diseño anterior, en azul y turquesa y con las mismas tecnologías. Para volver a
+`assets/stack-v3.svg` es el primer diseño, en azul y turquesa y con las mismas tecnologías (la rejilla morada sin descripciones está en el historial de git, antes del commit del stack). Para volver a
 él, cambia `./assets/tecnologias.svg` por `./assets/stack-v3.svg` en el `README.md`.
 
 ## Reglas para que GitHub las muestre

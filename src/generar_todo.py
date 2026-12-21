@@ -3,7 +3,7 @@
 
 Uso, desde cualquier carpeta:
     python3 src/generar_todo.py                    # regenera todo y lo comprueba
-    python3 src/generar_todo.py --solo-comprobar   # solo comprueba (p. ej. tras editar tecnologias.svg a mano)
+    python3 src/generar_todo.py --solo-comprobar   # solo comprueba, sin regenerar
 
 Requisitos: Python 3.8 o posterior, fontTools (pip install fonttools) y las fuentes Adwaita; ver src/README.md.
 """
@@ -16,9 +16,9 @@ from comun import ASSETS  # noqa: E402
 
 # (carpeta del generador en src/, imagen que produce en assets/, prefijo de sus ids)
 GENERADORES = [('header', 'header.svg', 'hd'), ('bandas', 'bandas.svg', 'bd'), ('sobre-mi', 'sobre-mi.svg', 'ab'),
-               ('trabajando', 'trabajando.svg', 'nw'), ('footer', 'footer.svg', 'ft')]
+               ('tecnologias', 'tecnologias.svg', 'tk'), ('trabajando', 'trabajando.svg', 'nw'), ('footer', 'footer.svg', 'ft')]
 # imágenes que se editan a mano (sin generador)
-A_MANO = [('tecnologias.svg', None)]
+A_MANO = []
 
 
 def main():

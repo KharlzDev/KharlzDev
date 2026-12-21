@@ -8,10 +8,10 @@
 
 <img src="./assets/sobre-mi.svg" width="100%" alt="Terminal. whoami: KharlzDev. Sobre mí: Construyo aplicaciones, páginas web y sistemas de IA, del backend a la interfaz. Me enfoco en código limpio, buen rendimiento y soluciones a problemas reales." />
 
-## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Tecnologías
+## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Stack tecnológico
 
 <div align="center">
-<img src="./assets/tecnologias.svg" width="100%" alt="Backend y sistemas: C++, C#, Rust y Python. Web: TypeScript, JavaScript, HTML y CSS. Datos y automatización: SQL, SurrealDB y Shell." />
+<img src="./assets/tecnologias.svg" width="100%" alt="Stack tecnológico. Backend y sistemas (servicios, APIs y programas de alto rendimiento): C++, C#, Rust y Python. Web (interfaces y aplicaciones web, del diseño a la puesta en marcha): TypeScript, JavaScript, HTML y CSS. Datos y automatización (modelado de datos, consultas y automatización de tareas): SQL, SurrealDB y Shell." />
 </div>
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;En qué estoy trabajando
