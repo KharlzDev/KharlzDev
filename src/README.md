@@ -54,7 +54,7 @@ líneas, una frase demasiado larga para la terminal o un carácter que la fuente
 
 `assets/tecnologias.svg` sale de `tecnologias/generar.py`: una fila por área con su icono, su descripción y
 las fichas de sus tecnologías. Para añadir una tecnología, pon su logo en `tecnologias/logos.py` (SVG en una
-caja de 30 px) y su nombre en la lista `techs` de la fila. Caben 4 fichas por fila y la descripción debe
+caja de 30 px) y su nombre en la lista `techs` de la fila. Van 4 fichas por fila (con 5 se estrechan) y la descripción debe
 ocupar como mucho 2 líneas; el generador avisa si algo no cabe.
 
 `assets/stack-v3.svg` es el primer diseño, en azul y turquesa y con las mismas tecnologías (la rejilla morada sin descripciones está en el historial de git, antes del commit del stack). Para volver a

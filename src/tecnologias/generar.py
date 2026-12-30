@@ -24,7 +24,7 @@ from logos import LOGOS  # noqa: E402
 FILAS = [
     dict(k='srv', titulo='Backend y sistemas',
          desc='Servicios, APIs y programas de alto rendimiento.',
-         techs=['C++', 'C#', 'Rust', 'Python']),
+         techs=['C++', 'C#', 'Java', 'Rust', 'Python']),
     dict(k='web', titulo='Web',
          desc='Interfaces y aplicaciones web, del diseño a la puesta en marcha.',
          techs=['TypeScript', 'JavaScript', 'HTML', 'CSS']),
@@ -47,7 +47,7 @@ TX = X0 + WELL + 20       # text column
 DESC_WRAP = 232
 CX0 = 356                 # first chip
 CGAP = 12
-CW = (X1 - CX0 - 3 * CGAP) / 4
+COLS = 4                  # chips per row; a row with more makes its own narrower
 CH = 52
 LOGO = 24                 # drawn logo size (the logos are 30 px boxes)
 
@@ -132,6 +132,8 @@ for i, f in enumerate(FILAS):
     body.append(f'<g fill="{LILAC}">{uses(f"t{i}", TX, tby)}</g>')
     body.append(f'<g fill="{MUTED}">{uses(f"d{i}", TX, tby + 24)}</g>')
     # chips
+    cols = max(COLS, len(f['techs']))
+    CW = (X1 - CX0 - (cols - 1) * CGAP) / cols
     for j, t in enumerate(f['techs']):
         x = CX0 + j * (CW + CGAP)
         y = cy - CH / 2
@@ -156,11 +158,13 @@ css = (
     '@keyframes tk-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}'
     '.tk-led{animation:tk-led 2.4s steps(1,end) infinite}.tk-led2{animation-delay:-1.1s}'
     '@keyframes tk-led{0%,64%{opacity:1}65%,78%{opacity:.25}79%,100%{opacity:1}}'
+    '.tk-steam{animation:tk-steam 2.6s ease-in-out infinite}.tk-steam2{animation-delay:-1.3s}'
+    '@keyframes tk-steam{0%,100%{opacity:.4;transform:translateY(1px)}50%{opacity:1;transform:translateY(-1px)}}'
     '.tk-slash{animation:tk-fade 3.2s ease-in-out infinite}'
     '@keyframes tk-fade{0%,100%{opacity:.35}50%{opacity:1}}'
     '.tk-scan{stroke-dasharray:6 40;animation:tk-scan 2.8s linear infinite}'
     '@keyframes tk-scan{from{stroke-dashoffset:46}to{stroke-dashoffset:0}}'
-    '@media (prefers-reduced-motion:reduce){.tk-rim,.tk-lift,.tk-led,.tk-slash,.tk-scan{animation:none}'
+    '@media (prefers-reduced-motion:reduce){.tk-rim,.tk-lift,.tk-led,.tk-slash,.tk-scan,.tk-steam{animation:none}'
     '.tk-rim{opacity:.35}.tk-scan{stroke-dasharray:none;opacity:.6}}'
 )
 
