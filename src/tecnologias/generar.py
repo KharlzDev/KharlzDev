@@ -7,7 +7,7 @@ Textos: la lista FILAS (título del área, descripción de una o dos líneas y s
 tecnologías es la del perfil: no la cambies sin que el dueño lo pida. Los logos están en logos.py.
 Si cambias algo, actualiza también el texto alternativo (alt) de la imagen en el README.md.
 
-Cada fila: a la izquierda un icono de línea animado (servidor, navegador, base de datos), el área y su
+Cada fila: a la izquierda un icono de línea animado (servidor, navegador, base de datos, mando), el área y su
 descripción; a la derecha las tecnologías como fichas con su logo. El borde de las fichas «respira» en
 diagonal y los logos flotan un poco; con «reducir movimiento» todo queda quieto.
 """
@@ -31,6 +31,9 @@ FILAS = [
     dict(k='db', titulo='Datos y automatización',
          desc='Modelado de datos, consultas y automatización de tareas.',
          techs=['SQL', 'SurrealDB', 'Shell']),
+    dict(k='juego', titulo='Videojuegos',
+         desc='Juegos en 2D: mecánicas, animación y cooperativo en red.',
+         techs=['Godot', 'GDScript']),
 ]
 
 # ---------------------------------------------------------------- geometry
@@ -98,6 +101,11 @@ ICONS = {
            '<path d="M6 7.6V24.4a10 3.6 0 0 0 20 0V7.6"/>'
            '<path d="M6 13.2a10 3.6 0 0 0 20 0M6 18.8a10 3.6 0 0 0 20 0" stroke-opacity=".7"/>'
            '<path class="tk-scan" d="M6 13.2a10 3.6 0 0 0 20 0" stroke="#f3e8ff"/>'),
+    'juego': ('<path d="M10.5 9.5H21.5C26.2 9.5 28.6 13.6 29 20.2C29.2 24.6 25.2 25.6 22.8 22.6L20.6 19.8H11.4L9.2 22.6'
+              'C6.8 25.6 2.8 24.6 3 20.2C3.4 13.6 5.8 9.5 10.5 9.5Z"/>'
+              '<path d="M10.8 12.4V17.2M8.4 14.8H13.2" stroke-opacity=".75"/>'
+              '<circle class="tk-led" cx="19.4" cy="16.2" r="1.4" fill="#f3e8ff" stroke="none"/>'
+              '<circle class="tk-led tk-led2" cx="22.8" cy="13.2" r="1.4" fill="#f3e8ff" stroke="none"/>'),
 }
 
 # ---------------------------------------------------------------- rows
