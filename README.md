@@ -11,7 +11,7 @@
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;Stack tecnológico
 
 <div align="center">
-<img src="./assets/tecnologias.svg" width="100%" alt="Stack tecnológico. Backend y sistemas (servicios, APIs y programas de alto rendimiento): C++, C#, Rust y Python. Web (interfaces y aplicaciones web, del diseño a la puesta en marcha): TypeScript, JavaScript, HTML y CSS. Datos y automatización (modelado de datos, consultas y automatización de tareas): SQL, SurrealDB y Shell. Videojuegos (juegos en 2D: mecánicas, animación y cooperativo en red): Godot y GDScript." />
+<img src="./assets/tecnologias.svg?v=2" width="100%" alt="Stack tecnológico. Backend y sistemas (servicios, APIs y programas de alto rendimiento): C++, C#, Rust y Python. Web (interfaces y aplicaciones web, del diseño a la puesta en marcha): TypeScript, JavaScript, HTML y CSS. Datos y automatización (modelado de datos, consultas y automatización de tareas): SQL, SurrealDB y Shell. Videojuegos (juegos en 2D: mecánicas, animación y cooperativo en red): Godot y GDScript." />
 </div>
 
 ## <img src="./assets/bandas.svg" width="30" alt=""> &nbsp;En qué estoy trabajando
